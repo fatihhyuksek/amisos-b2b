@@ -47,6 +47,7 @@ export const ACTION_LABELS: Record<string, string> = {
   'product.stock_synced': 'Stoklar BizimHesap\'tan güncellendi',
   'integration.updated': 'Entegrasyon ayarı değiştirildi',
   'bizimhesap.settings_changed': 'BizimHesap ayarları değiştirildi',
+  'product.imported_bizimhesap': 'Ürünler BizimHesap\'tan eklendi',
   'product.bulk': 'Ürünlerde toplu işlem yapıldı',
   'product_group.created': 'Ürün grubu eklendi',
   'product_group.updated': 'Ürün grubu güncellendi',

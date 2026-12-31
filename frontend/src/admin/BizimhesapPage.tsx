@@ -15,6 +15,7 @@ import { Alert, Button, Checkbox } from '../ui/components'
 import { AdminLayout } from './AdminLayout'
 import { Panel, SkeletonRows } from './kit'
 import { formatDateTime } from './time'
+import { MissingProducts } from './BizimhesapMissing'
 import { useLoad } from './useLoad'
 
 const messageOf = (e: unknown) =>
@@ -125,6 +126,8 @@ function Connection({ initial }: { initial: BizimhesapStatus }) {
           Stokları 08.00–20.00 arasında iki saatte bir kendiliğinden güncelle
         </Checkbox>
       </Panel>
+
+      <MissingProducts />
 
       {check && (
         <>

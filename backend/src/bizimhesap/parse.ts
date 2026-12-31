@@ -96,22 +96,21 @@ export interface Match {
   quantity: number | null;
 }
 
-/**
- * Portal ürünlerini BizimHesap kayıtlarıyla eşler: önce kayıtlı BizimHesap ID (K-80), sonra barkod, sonra ürün kodu
- * (K-15). Aynı anahtar birden çok kayıtta varsa belirsizdir ve eşlenmez. Miktar: depo verildiyse depolardaki toplam,
- * yoksa ürün listesindeki miktar. Bulunamayan miktar null kalır (stok değişmez).
- */
-export function matchProducts(local: LocalProduct[], remote: Raw[], inventory: Raw[] | null) {
-  const index = (rows: Raw[], field: Field) => {
-    const map = new Map<string, Raw | null>();
-    for (const row of rows) {
-      const key = text(pick(row, field));
-      if (key) map.set(key, map.has(key) ? null : row);
-    }
-    return map;
-  };
-  const by = { id: index(remote, 'id'), barcode: index(remote, 'barcode'), code: index(remote, 'code') };
+const indexBy = (rows: Raw[], field: Field) => {
+  const map = new Map<string, Raw | null>();
+  for (const row of rows) {
+    const key = text(pick(row, field));
+    if (key) map.set(key, map.has(key) ? null : row);
+  }
+  return map;
+};
 
+/**
+ * Miktar okuyucu: depo verildiyse depolardaki toplam, yoksa ürün listesindeki miktar. Bulunamayan miktar null.
+ * Aynı ID birden çok kayıtta (varyant) ise depo toplamı ürüne ait değildir; yalnızca barkodla bakılır.
+ */
+function quantityReader(remote: Raw[], inventory: Raw[] | null) {
+  const byId = indexBy(remote, 'id');
   const totals = (field: Field) => {
     const map = new Map<string, number>();
     for (const row of inventory ?? []) {
@@ -122,7 +121,23 @@ export function matchProducts(local: LocalProduct[], remote: Raw[], inventory: R
     return map;
   };
   const stock = { id: totals('id'), barcode: totals('barcode') };
+  return (row: Raw, barcode: string | null) => {
+    const id = text(pick(row, 'id'));
+    const remoteId = id !== null && byId.get(id) !== null ? id : null;
+    const quantity = inventory
+      ? ((barcode ? stock.barcode.get(barcode) : undefined) ?? (remoteId ? stock.id.get(remoteId) : undefined) ?? null)
+      : parseQuantity(pick(row, 'quantity'));
+    return { remoteId, quantity };
+  };
+}
 
+/**
+ * Portal ürünlerini BizimHesap kayıtlarıyla eşler: önce kayıtlı BizimHesap ID (K-80), sonra barkod, sonra ürün kodu
+ * (K-15). Aynı anahtar birden çok kayıtta varsa belirsizdir ve eşlenmez. Miktarı bulunamayan ürünün stoğu değişmez.
+ */
+export function matchProducts(local: LocalProduct[], remote: Raw[], inventory: Raw[] | null) {
+  const by = { id: indexBy(remote, 'id'), barcode: indexBy(remote, 'barcode'), code: indexBy(remote, 'code') };
+  const read = quantityReader(remote, inventory);
   const matches: Match[] = [];
   const unmatched: LocalProduct[] = [];
   let ambiguous = 0;
@@ -138,13 +153,83 @@ export function matchProducts(local: LocalProduct[], remote: Raw[], inventory: R
       unmatched.push(product);
       continue;
     }
-    const remoteId = text(pick(hit, 'id'));
-    // Aynı ID birden çok üründe (varyant) ise depo toplamı ürüne ait değildir; barkodla bakılır.
-    const uniqueId = remoteId !== null && by.id.get(remoteId) !== null;
-    const quantity = inventory
-      ? (stock.barcode.get(product.barcode) ?? (uniqueId ? stock.id.get(remoteId) : undefined) ?? null)
-      : parseQuantity(pick(hit, 'quantity'));
-    matches.push({ product, remoteId: uniqueId ? remoteId : null, remote: hit, quantity });
+    matches.push({ product, remote: hit, ...read(hit, product.barcode) });
   }
   return { matches, unmatched, ambiguous };
+}
+
+export interface MissingProduct {
+  /** Seçim anahtarı; eklenemeyen kayıtta null. */
+  key: string | null;
+  name: string;
+  /** Barkodu olmayan kayıtta geçici `BH-…` barkodu (K-81). */
+  barcode: string | null;
+  temporaryBarcode: boolean;
+  code: string | null;
+  bizimhesapId: string | null;
+  quantity: number | null;
+  prices: Record<string, string>;
+  /** Eklenemeyen kayıtta neden, eklenebilende uyarı. */
+  note: string | null;
+}
+
+const nameKey = (name: string) => name.toLocaleLowerCase('tr').replace(/\s+/g, ' ').trim();
+
+/** BizimHesap'ta olup portalda olmayan kayıtlar. ID'si veya barkodu portalda bulunan kayıt eksik sayılmaz. */
+export function missingProducts(local: LocalProduct[], remote: Raw[], inventory: Raw[] | null): MissingProduct[] {
+  const used = new Set(matchProducts(local, remote, inventory).matches.map((m) => m.remote));
+  const localIds = new Set(local.map((p) => p.bizimhesapId));
+  const localBarcodes = new Set(local.map((p) => p.barcode));
+  const localCodes = new Set(local.map((p) => p.code));
+  const localNames = new Set(local.map((p) => nameKey(p.name)));
+  const barcodes = indexBy(remote, 'barcode');
+  const codes = indexBy(remote, 'code');
+  const read = quantityReader(remote, inventory);
+  // Geçici barkod ID'nin ilk 10 karakteridir (K-81); başka kaydın ID'si aynı başlıyorsa ID'nin tamamı kullanılır.
+  const prefixes = new Map<string, number>();
+  for (const id of new Set(remote.map((row) => text(pick(row, 'id'))))) {
+    if (id) prefixes.set(id.slice(0, 10), (prefixes.get(id.slice(0, 10)) ?? 0) + 1);
+  }
+  const temporary = (id: string) => `BH-${prefixes.get(id.slice(0, 10)) === 1 ? id.slice(0, 10) : id}`;
+  const out: MissingProduct[] = [];
+  for (const row of remote) {
+    const id = text(pick(row, 'id'));
+    const own = text(pick(row, 'barcode'));
+    if (used.has(row) || (id && localIds.has(id)) || (own && localBarcodes.has(own))) continue;
+    const { remoteId, quantity } = read(row, own);
+    const name = text(pick(row, 'name'));
+    const barcode = own ?? (remoteId ? temporary(remoteId) : null);
+    const rawCode = text(pick(row, 'code'));
+    const code = rawCode && rawCode.length <= 64 && codes.get(rawCode) && !localCodes.has(rawCode) ? rawCode : null;
+    const problem = !name
+      ? 'Adı yok'
+      : !barcode
+        ? 'Barkodu ve tekil kimliği yok'
+        : own && barcodes.get(own) === null
+          ? 'Aynı barkod BizimHesap’ta birden çok üründe'
+          : barcode.length > 64
+            ? 'Barkod çok uzun'
+            : !own && localBarcodes.has(barcode)
+              ? 'Geçici barkodu sitede kullanılıyor'
+              : null;
+    const warning = name && localNames.has(nameKey(name))
+      ? 'Sitede aynı adlı ürün var'
+      : !own
+        ? 'Barkodu yok, geçici barkod verilir'
+        : rawCode && !code
+          ? 'Ürün kodu başka üründe de var, kodsuz eklenir'
+          : null;
+    out.push({
+      key: problem ? null : barcode,
+      name: (name ?? '(adsız)').slice(0, 200),
+      barcode,
+      temporaryBarcode: !own,
+      code,
+      bizimhesapId: remoteId,
+      quantity,
+      prices: priceFields(row),
+      note: problem ?? warning,
+    });
+  }
+  return out.sort((a, b) => a.name.localeCompare(b.name, 'tr'));
 }

@@ -136,6 +136,23 @@ describe('BizimHesap (e2e)', () => {
     expect((await admin.get('/api/admin/bizimhesap')).body.lastRun).toMatchObject({ ok: false, verified: true });
   });
 
+  it('eksik ürünü listeler, seçileni pasif ve fiyatsız ekler; ikinci kez eklemez', async () => {
+    await request(app.getHttpServer()).post('/api/admin/bizimhesap/import').send({ keys: ['x'], groupId }).expect(401);
+    await db.delete(products).where(eq(products.barcode, bc(3)));
+    const mine = async () =>
+      ((await admin.post('/api/admin/bizimhesap/missing').expect(200)).body.items as { key: string }[]).filter((m) => m.key?.startsWith(run));
+    expect(await mine()).toMatchObject([{ key: bc(3), name: 'BH 3', bizimhesapId: `${run}R3` }]);
+    await admin.post('/api/admin/bizimhesap/import').send({ keys: [], groupId }).expect(400);
+    await admin.post('/api/admin/bizimhesap/import').send({ keys: [bc(3)], groupId: randomUUID() }).expect(409);
+    const send = () => admin.post('/api/admin/bizimhesap/import').send({ keys: [bc(3), 'uydurma'], groupId }).expect(200);
+    expect((await send()).body).toEqual({ created: 1, skipped: 1 });
+    const [added] = await db.select().from(products).where(eq(products.barcode, bc(3)));
+    expect(added).toMatchObject({ isActive: false, listPrice: '0.00', bizimhesapId: `${run}R3`, stockSource: 'bizimhesap' });
+    expect((await send()).body).toEqual({ created: 0, skipped: 2 });
+    expect(await mine()).toEqual([]);
+    await db.update(products).set({ name: `Ürün ${run} 03` }).where(eq(products.id, added.id));
+  });
+
   it('otomatik güncelleme iki saatte bir çalışır', async () => {
     const service = app.get(BizimhesapService);
     expect(await service.syncIfDue()).toBe(false);

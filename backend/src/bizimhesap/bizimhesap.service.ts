@@ -6,12 +6,15 @@ import { eq, inArray } from 'drizzle-orm';
 import { AuditService } from '../audit/audit.service.js';
 import { LOCK_BIZIMHESAP_SYNC, runExclusive, type Tx } from '../common/advisory-lock.js';
 import { BUSINESS_TIME_ZONE } from '../common/business-days.js';
+import { DEFAULT_VAT } from '../catalog/import-format.js';
+import { loadTakenProductSlugs } from '../catalog/slugs.js';
+import { pickFreeSlug, slugify } from '../common/slug.js';
 import { CLOCK, type Clock } from '../common/clock.js';
 import { DB, type Database } from '../database/database.module.js';
-import { products } from '../database/schema.js';
+import { productGroups, products } from '../database/schema.js';
 import { IntegrationsStore } from '../integrations/integrations.store.js';
 import { BizimhesapClient } from './client.js';
-import { BizimhesapError, fieldNames, matchProducts, pick, priceFields, text, type Match, type Raw } from './parse.js';
+import { BizimhesapError, fieldNames, matchProducts, missingProducts, pick, priceFields, text, type Match, type Raw } from './parse.js';
 
 const SETTINGS_KEY = 'bizimhesap';
 const SYNC_INTERVAL_MS = 2 * 3_600_000;
@@ -95,6 +98,55 @@ export class BizimhesapService {
     });
   }
 
+  /** BizimHesap'ta olup portalda olmayan ürünler (K-91). Yazmaz. */
+  async missing() {
+    return this.guarded(async () => {
+      const { remote, inventory, local } = await this.load();
+      return { remoteCount: remote.length, items: missingProducts(local, remote, inventory) };
+    });
+  }
+
+  /** Seçilen eksik ürünleri pasif ve fiyatsız ekler (K-91); değerler istemciden değil BizimHesap'tan yeniden okunur. */
+  async importMissing(input: { keys: string[]; groupId: string }, adminId: string) {
+    const [group] = await this.db.select({ id: productGroups.id }).from(productGroups).where(eq(productGroups.id, input.groupId));
+    if (!group) throw conflict('GROUP_NOT_FOUND', 'Seçilen ürün grubu bulunamadı.');
+    return this.guarded(async () => {
+      const { remote, inventory, local } = await this.load();
+      const wanted = new Set(input.keys);
+      const rows = missingProducts(local, remote, inventory).filter((m) => m.key !== null && wanted.has(m.key));
+      const run = await runExclusive(this.db, LOCK_BIZIMHESAP_SYNC, async (tx) => {
+        const now = this.clock.now();
+        const slugs = await loadTakenProductSlugs(tx);
+        const values = rows.map((m) => {
+          const slug = pickFreeSlug(slugify(m.name, 'urun'), slugs);
+          slugs.add(slug);
+          return {
+            groupId: group.id, slug, barcode: m.barcode!, code: m.code, bizimhesapId: m.bizimhesapId, name: m.name,
+            listPrice: '0.00', vatRate: DEFAULT_VAT, isActive: false,
+            stockStatus: m.quantity !== null && m.quantity > 0 ? ('in_stock' as const) : ('out_of_stock' as const),
+            stockSource: m.quantity !== null ? ('bizimhesap' as const) : ('manual' as const), stockUpdatedAt: now,
+          };
+        });
+        // Bu sırada başka yoldan eklenen ürün atlanır.
+        const created = values.length
+          ? await tx.insert(products).values(values).onConflictDoNothing().returning({ id: products.id, barcode: products.barcode })
+          : [];
+        if (created.length) {
+          await this.audit.record(
+            {
+              actorType: 'admin', actorId: adminId, action: 'product.imported_bizimhesap', entityType: 'products',
+              entityId: SETTINGS_KEY, data: { count: created.length, barcodes: created.map((c) => c.barcode) },
+            },
+            tx,
+          );
+        }
+        return created.length;
+      });
+      if (!run.ran) throw conflict('SYNC_RUNNING', 'Başka bir güncelleme sürüyor. Biraz sonra yeniden deneyin.');
+      return { created: run.result, skipped: wanted.size - run.result };
+    });
+  }
+
   async sync(actor: { adminId: string | null; confirm: boolean }) {
     const auto = actor.adminId === null;
     const verified = (await this.lastRun())?.verified ?? false;
@@ -146,7 +198,7 @@ export class BizimhesapService {
     return true;
   }
 
-  private async plan() {
+  private async load() {
     const { warehouseIds } = await this.settings();
     const remote = await this.client.products();
     const inventory: Raw[] | null = warehouseIds.length > 0 ? [] : null;
@@ -159,6 +211,11 @@ export class BizimhesapService {
       })
       .from(products)
       .orderBy(products.name);
+    return { remote, inventory, local };
+  }
+
+  private async plan() {
+    const { remote, inventory, local } = await this.load();
     const { matches, unmatched, ambiguous } = matchProducts(local, remote, inventory);
     const known = matches.filter((m) => m.quantity !== null);
     const summary = {
