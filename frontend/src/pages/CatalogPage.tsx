@@ -19,7 +19,7 @@ import { Button, EmptyState } from '../ui/components'
 import { ErrorAlert, GroupThumb, ProductCard, ProductCardSkeleton } from '../ui/catalog'
 import { formatInt } from '../ui/format'
 import { Icon } from '../ui/Icon'
-import { artKind } from '../ui/art'
+import { artKind } from '../ui/artKind'
 import { ShopLayout } from './ShopLayout'
 
 const PAGE_SIZE = 24

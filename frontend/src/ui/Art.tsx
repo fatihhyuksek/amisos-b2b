@@ -1,6 +1,6 @@
 // Fotoğrafı olmayan grup ve ürünler için çizgi çizimler; vitrin için raf sahneleri. Hepsi dekoratiftir.
 import type { ReactNode } from 'react'
-import type { ArtKind } from './art'
+import type { ArtKind } from './artKind'
 
 const LINES: Record<ArtKind, ReactNode> = {
   mirror: (

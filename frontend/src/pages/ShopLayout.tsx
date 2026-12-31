@@ -18,7 +18,7 @@ import { useCatalogGroups } from '../shop/useCatalogGroups'
 import { Marquee } from '../shop/Marquee'
 import { useMediaQuery } from '../shop/useMediaQuery'
 import { Button } from '../ui/components'
-import { artKind } from '../ui/art'
+import { artKind } from '../ui/artKind'
 import { GroupThumb } from '../ui/catalog'
 import { Icon, type IconName } from '../ui/Icon'
 
