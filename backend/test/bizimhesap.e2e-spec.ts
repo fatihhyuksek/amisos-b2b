@@ -101,7 +101,7 @@ describe('BizimHesap (e2e)', () => {
     expect(res.body).toMatchObject({ warehouses: [{ id: 'D1', name: 'Merkez' }], remoteCount: 12, matched: 12, withQuantity: 2, toOutOfStock: 1 });
     expect(res.body.sample[0].prices).toEqual({ price: '12.5' });
     expect((await rows()).every((p) => p.stockSource === 'manual' && p.bizimhesapId === null)).toBe(true);
-    expect(calls.every((c) => c.method === 'GET' && c.token === TOKEN && c.url.startsWith('https://bizimhesap.com/api/b2b/'))).toBe(true);
+    expect(calls.every((c) => c.method === 'GET' && c.token === TOKEN && c.url.startsWith('https://uygulama.bizimhesap.com/api/b2b/'))).toBe(true);
   });
 
   it('günceller: Var/Yok, kaynak ve ID; stoğu bildirilmeyen ürüne dokunmaz', async () => {
@@ -126,7 +126,10 @@ describe('BizimHesap (e2e)', () => {
     const before = await rows();
     status = 401;
     const res = await admin.post('/api/admin/bizimhesap/sync').send({}).expect(502);
+    status = 308;
+    const moved = await admin.post('/api/admin/bizimhesap/sync').send({}).expect(502);
     status = 200;
+    expect(moved.body.fields._).toContain('adresi değişmiş');
     expect(res.body.fields._).toContain('kabul edilmedi');
     expect(res.text).not.toContain(TOKEN);
     expect(await rows()).toEqual(before);

@@ -51,6 +51,10 @@ Dokümanda bu dört servis dışında servis yok.
 
 ## 5. Dokümanda olmayanlar ve tutarsızlıklar
 
+**2026-12-31 denemesi (geçersiz anahtarla):** `bizimhesap.com/api/b2b/*` kalıcı olarak (308)
+`https://uygulama.bizimhesap.com/api/b2b/*` adresine yönlendiriyor. Okuma servisleri `GET` ister (`POST` → 405);
+geçersiz veya eksik anahtar 401 ve `{"Message": …}` döner. Başarılı yanıtın biçimi hâlâ görülmedi.
+
 - HTTP metotları (GET/POST) yazmıyor.
 - Ürün, depo ve stok servislerinin yanıt biçimleri boş. Hangi alanların (barkod, ürün kodu, miktar) döndüğü bilinmiyor.
 - Hata kodları, istek sınırı (rate limit), sürümleme ve ücret bilgisi yok.
