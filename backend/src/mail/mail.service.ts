@@ -1,8 +1,9 @@
-// E-posta gönderimi. Gönderen: MAIL_FROM (K-56, onay@amisosb2b.com). SMTP henüz kurulmadı;
-// şimdilik yalnızca log'a yazan geliştirme uygulaması.
+// E-posta gönderimi. Gönderen: MAIL_FROM (K-56, onay@amisosb2b.com). SMTP_HOST tanımlıysa
+// SmtpMailService gönderir; değilse DevMailService development'ta log'a yazar, production'da hata verir.
 import { Global, Inject, Injectable, Logger, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { isProductionLike, type Env } from '../config/env.js';
+import { createSmtpTransport, SmtpMailService } from './smtp-mail.service.js';
 
 export const MAIL_SERVICE = Symbol('MAIL_SERVICE');
 
@@ -124,86 +125,95 @@ export class DevMailService implements MailService {
     @Inject(ConfigService) private readonly config: ConfigService<Env, true>,
   ) {}
 
-  sendPasswordReset(to: string, link: string): Promise<void> {
-    this.log('Şifre sıfırlama', to, link);
-    return Promise.resolve();
+  async sendPasswordReset(to: string, link: string): Promise<void> {
+    await this.log('Şifre sıfırlama', to, link);
   }
 
-  sendEmailVerification(to: string, link: string): Promise<void> {
-    this.log('E-posta doğrulama', to, link);
-    return Promise.resolve();
+  async sendEmailVerification(to: string, link: string): Promise<void> {
+    await this.log('E-posta doğrulama', to, link);
   }
 
-  sendInvitation(to: string, link: string): Promise<void> {
-    this.log('Davet / şifre belirleme', to, link);
-    return Promise.resolve();
+  async sendInvitation(to: string, link: string): Promise<void> {
+    await this.log('Davet / şifre belirleme', to, link);
   }
 
-  sendApprovalReminder(
+  async sendApprovalReminder(
     to: string,
     counts: { dueSoon: number; overdue: number },
   ): Promise<void> {
-    this.log(
+    await this.log(
       'Onay hatırlatması',
       to,
       `${counts.overdue} başvuru 2 iş gününü aştı, ${counts.dueSoon} başvuru süreye yaklaşıyor`,
     );
-    return Promise.resolve();
   }
 
-  sendNewApplication(to: string, companyTitle: string): Promise<void> {
-    this.log('Yeni başvuru', to, oneLine(companyTitle));
-    return Promise.resolve();
+  async sendNewApplication(to: string, companyTitle: string): Promise<void> {
+    await this.log('Yeni başvuru', to, oneLine(companyTitle));
   }
 
-  sendRejection(to: string): Promise<void> {
-    this.log(
+  async sendRejection(to: string): Promise<void> {
+    await this.log(
       'Başvuru sonucu',
       to,
       'Başvurunuz onaylanmadı. Bilgi için bizimle iletişime geçebilir, yeniden başvurabilirsiniz.',
     );
-    return Promise.resolve();
   }
 
-  sendOrderConfirmation(to: string, order: OrderMail): Promise<void> {
-    this.log(
+  async sendOrderConfirmation(to: string, order: OrderMail): Promise<void> {
+    await this.log(
       `Ön sipariş #${order.orderNo} alındı`,
       to,
       `${order.lines.length} kalem, KDV hariç ${order.netTotal} TL, genel toplam ${order.grandTotal} TL; ${formatDelivery(order)}. ${CONTACT_INFO}`,
     );
-    return Promise.resolve();
   }
 
-  sendNewOrderToTeam(to: string, order: OrderMail): Promise<void> {
-    this.log(`Yeni ön sipariş #${order.orderNo}`, to, formatOrderForTeam(order));
-    return Promise.resolve();
+  async sendNewOrderToTeam(to: string, order: OrderMail): Promise<void> {
+    await this.log(`Yeni ön sipariş #${order.orderNo}`, to, formatOrderForTeam(order));
   }
 
-  sendOrderStatusChanged(to: string, info: OrderStatusMail): Promise<void> {
-    this.log(
+  async sendOrderStatusChanged(to: string, info: OrderStatusMail): Promise<void> {
+    await this.log(
       `Ön sipariş #${info.orderNo}: ${info.statusLabel}`,
       to,
       `${info.note ? `Not: ${oneLine(info.note)}. ` : ''}${info.link}`,
     );
-    return Promise.resolve();
   }
 
-  private log(subject: string, to: string, link: string): void {
+  private log(subject: string, to: string, link: string): Promise<void> {
     // Token'lı bağlantı yalnızca development/test'te log'a yazılır.
     if (isProductionLike(this.config.get('NODE_ENV', { infer: true }))) {
-      this.logger.warn(
-        `${subject} e-postası gönderilemedi: e-posta sağlayıcısı yapılandırılmadı.`,
+      // Sessizce "gönderildi" sayılmasın: kuyruk hatayı kaydeder, Admin panelinden yeniden gönderilebilir.
+      return Promise.reject(
+        new Error(`${subject} e-postası gönderilemedi: SMTP ayarları (SMTP_HOST) tanımlı değil.`),
       );
-      return;
     }
     const from = this.config.get('MAIL_FROM', { infer: true });
     this.logger.log(`${subject} (${from}) -> ${to}: ${link}`);
+    return Promise.resolve();
   }
 }
 
 @Global()
 @Module({
-  providers: [{ provide: MAIL_SERVICE, useClass: DevMailService }],
+  providers: [
+    {
+      provide: MAIL_SERVICE,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<Env, true>): MailService => {
+        const host = config.get('SMTP_HOST', { infer: true });
+        if (!host) return new DevMailService(config);
+        const from = config.get('MAIL_FROM', { infer: true });
+        const transport = createSmtpTransport({
+          host,
+          port: config.get('SMTP_PORT', { infer: true }),
+          user: config.get('SMTP_USER', { infer: true }),
+          pass: config.get('SMTP_PASS', { infer: true }),
+        });
+        return new SmtpMailService(transport, from);
+      },
+    },
+  ],
   exports: [MAIL_SERVICE],
 })
 export class MailModule {}
