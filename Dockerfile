@@ -24,5 +24,6 @@ COPY --from=backend /app/backend/drizzle ./drizzle
 COPY --from=backend /app/backend/data ./data
 COPY --from=frontend /app/frontend/dist /app/frontend/dist
 COPY deploy/start.sh /app/start.sh
+COPY deploy/needs-setup.mjs ./needs-setup.mjs
 EXPOSE 3100
 CMD ["sh", "/app/start.sh"]

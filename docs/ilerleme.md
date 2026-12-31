@@ -132,7 +132,7 @@ Son güncelleme: 2026-12-31
    - Büyük düz başlıklar, sola yaslı raf başlıkları, ürün sayılı yuvarlak kategoriler, kart altında tam genişlik
      "Sepete ekle" çubuğu, koyu yuvarlak köşeli alt bilgi. Marka renkleri ve sipariş akışı değişmedi.
 
-23. Canlı yayın paketi: `Dockerfile`, `render.yaml`, `deploy/start.sh` (migration, ilk Admin, ilk ürün yüklemesi), adımlar
+23. Canlı yayın paketi (ücretsiz: Render + Neon + Brevo; görseller `MEDIA_STORAGE=database` ile veritabanında): `Dockerfile`, `render.yaml`, `deploy/` (migration, ilk Admin, ilk ürün yüklemesi), adımlar
    `docs/canliya-alma.md`. Gerçek e-posta gönderimi `SmtpMailService` (`SMTP_*`); SMTP yokken canlıda e-posta artık
    "gönderildi" sayılmaz, Admin → Bildirimler'de hatalı görünür.
 

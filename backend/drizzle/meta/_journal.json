@@ -99,6 +99,13 @@
       "when": 1794990600767,
       "tag": "0013_analitik",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798707583633,
+      "tag": "0014_gorsel_icerik",
+      "breakpoints": true
     }
   ]
 }

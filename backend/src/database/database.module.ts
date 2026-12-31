@@ -1,4 +1,4 @@
-import { Global, Inject, Injectable, Module, OnApplicationShutdown } from '@nestjs/common';
+import { Global, Inject, Injectable, Logger, Module, OnApplicationShutdown } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { drizzle, NodePgDatabase } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
@@ -24,8 +24,12 @@ class PoolCloser implements OnApplicationShutdown {
     {
       provide: PG_POOL,
       inject: [ConfigService],
-      useFactory: (config: ConfigService<Env, true>) =>
-        new pg.Pool({ connectionString: config.get('DATABASE_URL', { infer: true }) }),
+      useFactory: (config: ConfigService<Env, true>) => {
+        const pool = new pg.Pool({ connectionString: config.get('DATABASE_URL', { infer: true }) });
+        // Dinleyici olmazsa boştaki bağlantının kopması (veritabanı uykusu/yeniden başlaması) süreci düşürür.
+        pool.on('error', (error) => new Logger('Database').warn(`Boştaki bağlantı koptu: ${error.message}`));
+        return pool;
+      },
     },
     {
       provide: DB,

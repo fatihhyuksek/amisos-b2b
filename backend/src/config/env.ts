@@ -26,6 +26,8 @@ export interface Env {
   TRUST_PROXY: boolean | number | string;
   /** Görsel kütüphanesi dizini (K-61, K-62). Göreli yol, backend çalışma dizinine göredir. */
   MEDIA_DIR: string;
+  /** `disk`: yalnızca MEDIA_DIR. `database`: içerik veritabanında kalıcıdır, MEDIA_DIR önbellek olur (kalıcı diski olmayan barındırma). */
+  MEDIA_STORAGE: 'disk' | 'database';
   /** K-82: verilirse backend vitrini (derlenmiş frontend) sunar ve sayfaya özel meta enjekte eder (canlıda `frontend/dist`). */
   SERVE_FRONTEND_DIR?: string;
 }
@@ -103,7 +105,13 @@ export function validateEnv(raw: Record<string, unknown>): Env {
     throw new Error(`Geçersiz SMTP_PORT: ${String(raw.SMTP_PORT)}`);
   }
 
+  const mediaStorage = text(raw.MEDIA_STORAGE) ?? 'disk';
+  if (mediaStorage !== 'disk' && mediaStorage !== 'database') {
+    throw new Error(`Geçersiz MEDIA_STORAGE: ${mediaStorage} (disk veya database olmalı)`);
+  }
+
   return {
+    MEDIA_STORAGE: mediaStorage,
     SMTP_HOST: text(raw.SMTP_HOST),
     SMTP_PORT: smtpPort,
     SMTP_USER: text(raw.SMTP_USER),
