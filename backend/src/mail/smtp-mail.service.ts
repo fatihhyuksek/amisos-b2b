@@ -1,4 +1,4 @@
-// Gerçek e-posta gönderimi (SMTP). SMTP_HOST tanımlıysa kullanılır (mail.service.ts, MailModule).
+// Gerçek e-posta gönderimi (SMTP). SMTP_HOST tanımlıysa kullanılır (mail-router.ts).
 // Hata fırlatılırsa bildirim kuyruğu (notifications.service.ts) yeniden dener ve Admin'de gösterir.
 import nodemailer, { type Transporter } from 'nodemailer';
 import {
@@ -18,7 +18,9 @@ export interface SmtpOptions {
   pass?: string;
 }
 
-export function createSmtpTransport(o: SmtpOptions): Transporter {
+export type SmtpTransport = Pick<Transporter, 'sendMail'>;
+
+export function createSmtpTransport(o: SmtpOptions): SmtpTransport {
   return nodemailer.createTransport({
     host: o.host,
     port: o.port,
@@ -34,9 +36,14 @@ export function createSmtpTransport(o: SmtpOptions): Transporter {
 
 export class SmtpMailService implements MailService {
   constructor(
-    private readonly transport: Pick<Transporter, 'sendMail'>,
+    private readonly transport: SmtpTransport,
     private readonly from: string,
   ) {}
+
+  /** K-90: Admin > Entegrasyonlar deneme e-postası. */
+  sendTest(to: string): Promise<void> {
+    return this.send(to, 'Deneme e-postası', ['Amisos B2B e-posta bağlantınız çalışıyor.']);
+  }
 
   sendPasswordReset(to: string, link: string): Promise<void> {
     return this.send(to, 'Şifre sıfırlama', [

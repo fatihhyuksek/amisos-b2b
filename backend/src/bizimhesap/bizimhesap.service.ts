@@ -8,12 +8,12 @@ import { LOCK_BIZIMHESAP_SYNC, runExclusive, type Tx } from '../common/advisory-
 import { BUSINESS_TIME_ZONE } from '../common/business-days.js';
 import { CLOCK, type Clock } from '../common/clock.js';
 import { DB, type Database } from '../database/database.module.js';
-import { products, siteSettings } from '../database/schema.js';
+import { products } from '../database/schema.js';
+import { IntegrationsStore } from '../integrations/integrations.store.js';
 import { BizimhesapClient } from './client.js';
 import { BizimhesapError, fieldNames, matchProducts, pick, priceFields, text, type Match, type Raw } from './parse.js';
 
 const SETTINGS_KEY = 'bizimhesap';
-const RUN_KEY = 'bizimhesap_run';
 const SYNC_INTERVAL_MS = 2 * 3_600_000;
 /** Bu kadar üründen fazlası ve yarısından çoğu birden "Yok" olacaksa açık onay istenir. */
 const MASS_CHANGE_MIN = 10;
@@ -42,11 +42,12 @@ export class BizimhesapService {
     @Inject(DB) private readonly db: Database,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(BizimhesapClient) private readonly client: BizimhesapClient,
+    @Inject(IntegrationsStore) private readonly store: IntegrationsStore,
     @Inject(AuditService) private readonly audit: AuditService,
   ) {}
 
   async status() {
-    return { configured: this.client.configured, settings: await this.settings(), lastRun: await this.lastRun() };
+    return { configured: await this.client.ready(), settings: await this.settings(), lastRun: await this.lastRun() };
   }
 
   async saveSettings(input: BizimhesapSettings, adminId: string) {
@@ -55,11 +56,11 @@ export class BizimhesapService {
     }
     const previous = await this.settings();
     await this.db.transaction(async (tx) => {
-      await this.store(tx, SETTINGS_KEY, input, adminId);
+      await this.store.save(SETTINGS_KEY, { config: input }, adminId, tx);
       await this.audit.record(
         {
           actorType: 'admin', actorId: adminId, action: 'bizimhesap.settings_changed',
-          entityType: 'site_settings', entityId: SETTINGS_KEY, data: { changes: { bizimhesap: { previous, next: input } } },
+          entityType: 'integrations', entityId: SETTINGS_KEY, data: { changes: { bizimhesap: { previous, next: input } } },
         },
         tx,
       );
@@ -137,9 +138,10 @@ export class BizimhesapService {
   }
 
   async syncIfDue(): Promise<boolean> {
-    if (!this.client.configured || !(await this.settings()).autoSync) return false;
+    if (!(await this.client.ready()) || !(await this.settings()).autoSync) return false;
     const last = await this.lastRun();
-    if (last && this.clock.now().getTime() - Date.parse(last.at) < SYNC_INTERVAL_MS) return false;
+    if (!last?.verified) return false;
+    if (this.clock.now().getTime() - Date.parse(last.at) < SYNC_INTERVAL_MS) return false;
     await this.sync({ adminId: null, confirm: false });
     return true;
   }
@@ -216,24 +218,15 @@ export class BizimhesapService {
   }
 
   private async settings(): Promise<BizimhesapSettings> {
-    return (await this.read<BizimhesapSettings>(SETTINGS_KEY)) ?? { warehouseIds: [], autoSync: false };
+    const { config } = await this.store.get<BizimhesapSettings>(SETTINGS_KEY);
+    return { warehouseIds: config.warehouseIds ?? [], autoSync: config.autoSync ?? false };
   }
 
-  private lastRun(): Promise<BizimhesapRun | null> {
-    return this.read<BizimhesapRun>(RUN_KEY);
-  }
-
-  private async read<T>(key: string): Promise<T | null> {
-    const [row] = await this.db.select().from(siteSettings).where(eq(siteSettings.key, key));
-    return (row?.value as T | undefined) ?? null;
+  private async lastRun(): Promise<BizimhesapRun | null> {
+    return (await this.store.get(SETTINGS_KEY)).lastRun as BizimhesapRun | null;
   }
 
   private record(run: Omit<BizimhesapRun, 'at'>): Promise<void> {
-    return this.store(this.db, RUN_KEY, { ...run, at: this.clock.now().toISOString() }, null);
-  }
-
-  private async store(db: Pick<Database, 'insert'>, key: string, value: object, adminId: string | null): Promise<void> {
-    const set = { value, updatedAt: this.clock.now(), updatedBy: adminId };
-    await db.insert(siteSettings).values({ key, ...set }).onConflictDoUpdate({ target: siteSettings.key, set });
+    return this.store.save(SETTINGS_KEY, { lastRun: { ...run, at: this.clock.now().toISOString() } }, null);
   }
 }

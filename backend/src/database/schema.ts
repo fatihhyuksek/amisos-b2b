@@ -673,6 +673,17 @@ export const siteSettings = pgTable('site_settings', {
   updatedBy: uuid().references(() => adminUsers.id, { onDelete: 'set null' }),
 });
 
+/** K-90: panelden yönetilen entegrasyonlar. `secret` uygulamada şifrelenir (integrations.store.ts), açık metin yazılmaz. */
+export const integrations = pgTable('integrations', {
+  key: text().primaryKey(),
+  enabled: boolean().notNull().default(true),
+  config: jsonb().notNull().default({}),
+  secret: text(),
+  lastRun: jsonb(),
+  updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  updatedBy: uuid().references(() => adminUsers.id, { onDelete: 'set null' }),
+});
+
 /** K-69: bayinin kayıtlı teslimat adresleri (en fazla 20). Bayide en fazla bir varsayılan. */
 export const dealerAddresses = pgTable(
   'dealer_addresses',

@@ -1,9 +1,8 @@
-// E-posta gönderimi. Gönderen: MAIL_FROM (K-56, onay@amisosb2b.com). SMTP_HOST tanımlıysa
-// SmtpMailService gönderir; değilse DevMailService development'ta log'a yazar, production'da hata verir.
-import { Global, Inject, Injectable, Logger, Module } from '@nestjs/common';
+// E-posta gönderimi. Ayar panelden (K-90) veya ortam değişkenlerinden gelir (mail-router.ts); varsa SmtpMailService
+// gönderir, yoksa DevMailService development'ta log'a yazar, production'da hata verir.
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { isProductionLike, type Env } from '../config/env.js';
-import { createSmtpTransport, SmtpMailService } from './smtp-mail.service.js';
 
 export const MAIL_SERVICE = Symbol('MAIL_SERVICE');
 
@@ -185,7 +184,7 @@ export class DevMailService implements MailService {
     if (isProductionLike(this.config.get('NODE_ENV', { infer: true }))) {
       // Sessizce "gönderildi" sayılmasın: kuyruk hatayı kaydeder, Admin panelinden yeniden gönderilebilir.
       return Promise.reject(
-        new Error(`${subject} e-postası gönderilemedi: SMTP ayarları (SMTP_HOST) tanımlı değil.`),
+        new Error(`${subject} e-postası gönderilemedi: SMTP ayarları (Entegrasyonlar sayfası veya SMTP_HOST) tanımlı değil.`),
       );
     }
     const from = this.config.get('MAIL_FROM', { infer: true });
@@ -193,27 +192,3 @@ export class DevMailService implements MailService {
     return Promise.resolve();
   }
 }
-
-@Global()
-@Module({
-  providers: [
-    {
-      provide: MAIL_SERVICE,
-      inject: [ConfigService],
-      useFactory: (config: ConfigService<Env, true>): MailService => {
-        const host = config.get('SMTP_HOST', { infer: true });
-        if (!host) return new DevMailService(config);
-        const from = config.get('MAIL_FROM', { infer: true });
-        const transport = createSmtpTransport({
-          host,
-          port: config.get('SMTP_PORT', { infer: true }),
-          user: config.get('SMTP_USER', { infer: true }),
-          pass: config.get('SMTP_PASS', { infer: true }),
-        });
-        return new SmtpMailService(transport, from);
-      },
-    },
-  ],
-  exports: [MAIL_SERVICE],
-})
-export class MailModule {}
