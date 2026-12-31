@@ -66,8 +66,8 @@
   /* --- Yazı: gövde geometrik sans, başlık serif (ikisi de OFL, @fontsource ile kendi içinden) --- */
   --font-sans:
     'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  /* Başlık (vitrin) yazısı: Playfair Display (OFL). Yalnızca 22 px ve üzeri başlıklarda. */
-  --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  /* Başlık (vitrin) yazısı: gövdeyle aynı aile; karakter kalınlık ve sıkı harf aralığından gelir. */
+  --font-display: var(--font-sans);
   --font-size-xs: 0.75rem; /* 12 */
   --font-size-sm: 0.875rem; /* 14 */
   --font-size-md: 1rem; /* 16 */

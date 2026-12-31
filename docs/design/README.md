@@ -19,10 +19,10 @@ içindeki genel hatlara göre kuruldu. Önizleme: frontend çalışırken `#/tas
 
 | Rol | Yazı tipi | Paket (exact) | Gerekçe |
 |---|---|---|---|
-| Başlık (vitrin, ≥ 22 px) | Playfair Display 500/600 | `@fontsource/playfair-display` 5.3.0 | Zarif, yüksek kontrastlı serif; züccaciye/dekorasyon hissini verir. Cormorant Garamond'a göre daha kalın gövdeli, 22–40 px'de daha okunur. Türkçe karakterler (latin-ext) var. |
+| Başlık (vitrin, ≥ 22 px) | Plus Jakarta Sans 700 (`--font-display`) | gövdeyle aynı | Büyük, sıkı harf aralıklı düz başlık (iş sahibinin tutkuhome.co referansı, 2026-12-31). Playfair Display kaldırıldı. |
 | Gövde, arayüz, sayılar | Plus Jakarta Sans 400–800 | `@fontsource/plus-jakarta-sans` 5.3.0 | Geometrik sans; küçük boyutta, tablolarda ve fiyatlarda net. Logo yazısı da bu yazı tipinde, geniş harf aralığıyla. |
 
-Serif yalnızca mağaza ve giriş sayfalarındaki `h1`, bölüm başlıkları, kampanya ve mega menü başlığında kullanılır.
+`--font-display` yalnızca mağaza ve giriş sayfalarındaki `h1`, bölüm başlıkları, kampanya ve mega menü başlığında kullanılır.
 Ürün adları, fiyatlar, formlar, tablolar ve Admin paneli sans kalır (okunabilirlik). İkisi de SIL OFL 1.1,
 uygulamanın içinden sunulur; harici CDN yok.
 
@@ -68,7 +68,7 @@ En düşük metin kontrastı 4,89:1 (bronz / hover zemin); hepsi AA (4,5:1) üst
 ## Belirteçler
 
 `frontend/src/styles/tokens.css` tek kaynak. Yeni: `--color-gold`, `--color-gold-line`, `--color-bronze`,
-`--color-badge-bg`, `--color-badge-text`, `--color-whatsapp`, `--font-serif`. `--color-accent*` artık
+`--color-badge-bg`, `--color-badge-text`, `--color-whatsapp`, `--font-display`. `--color-accent*` artık
 birincil eylem (siyah/krem) anlamında.
 Köşe: 8 / 12 / 16 / 24 / hap. Gölge: sm / md / lg (sıcak, düşük yoğunluk). Boşluk: 4 px ızgara.
 
@@ -78,10 +78,10 @@ Köşe: 8 / 12 / 16 / 24 / hap. Gölge: sm / md / lg (sıcak, düşük yoğunluk
 |---|---|
 | **Kabuk** | Siyah üst şerit (altın ayırıcılar, telefon). Başlık: logo, hap arama + siyah ARA, Siparişlerim, Hesabım (menü), Sepetim (sayaç). Altın ince çizgi. Kategori menüsü + **mega menü** ("Tüm kategoriler": görselli, çok sütunlu, sayılı). Telefonda hamburger çekmece, arama ayrı satırda. Alt bilgi: güven şeridi (telefonda 2 sütun), krem sütunlar (telefonda **akordeon**), siyah alt bant. **Sabit WhatsApp butonu** sağ altta (wa.me, "WhatsApp ile yazın (yeni sekmede açılır)" etiketi); sepet bildirimi onun üstünde açılır; telefonda alt bant WhatsApp butonu kadar boşluk bırakır. |
 | **Ana sayfa** `/` | Büyük, yuvarlak köşeli banner carousel (K-65; banner yoksa krem duyuru kartı), görselli kategori kutucukları, krem "Bayilere özel hızlı sipariş" bilgi şeridi, "Yeni ürünler" (sort=newest). |
-| **Kategori** `/katalog?grup=&q=&sirala=yeni` | Ev ikonlu breadcrumb, serif başlık + sonuç sayısı, görselli **alt kategori kutucukları** ("Tümü" ilk, logo), solda **daraltılabilir filtre paneli** (Kategoriler: arama kutulu, sayılı), **Sıralama** (Ada göre / En yeni) ve **Görünüm** (3/4 sütun, tercih saklanır), büyük kartlar. Telefonda "Filtrele" ve "Sırala" alttan açılan panelde (`<dialog>`). |
-| **Ürün detayı** `/urun/:id` | Breadcrumb; solda **dikey küçük resim şeridi** + büyük görsel (oklar, klavye); telefonda tam genişlik görsel + noktalar + kaydırma. Sağda barkod/kod üst satırı, serif başlık, "Ürün özellikleri" (aşağı kaydırıp açar) ve "Kategorideki diğer ürünler", altın ayırıcı, büyük fiyat + stok, miktar + **geniş siyah Sepete ekle** (sepet işlevi korunur), krem bilgi kutusu (koli içi + iskonto), Ayrıcalıklar (Net fiyat / Koli bazlı / Hızlı destek). Altta akordeonlar (Ürün özellikleri tablosu: Barkod, Ürün kodu, Koli içi adet, KDV oranı, Grup; Teslimat şekilleri) ve "Benzer ürünler" kaydırmalı şerit. |
+| **Kategori** `/katalog?grup=&q=&sirala=yeni` | Ev ikonlu breadcrumb, büyük başlık + sonuç sayısı, görselli **alt kategori kutucukları** ("Tümü" ilk, logo), solda **daraltılabilir filtre paneli** (Kategoriler: arama kutulu, sayılı), **Sıralama** (Ada göre / En yeni) ve **Görünüm** (3/4 sütun, tercih saklanır), büyük kartlar. Telefonda "Filtrele" ve "Sırala" alttan açılan panelde (`<dialog>`). |
+| **Ürün detayı** `/urun/:id` | Breadcrumb; solda **dikey küçük resim şeridi** + büyük görsel (oklar, klavye); telefonda tam genişlik görsel + noktalar + kaydırma. Sağda barkod/kod üst satırı, büyük başlık, "Ürün özellikleri" (aşağı kaydırıp açar) ve "Kategorideki diğer ürünler", altın ayırıcı, büyük fiyat + stok, miktar + **geniş siyah Sepete ekle** (sepet işlevi korunur), krem bilgi kutusu (koli içi + iskonto), Ayrıcalıklar (Net fiyat / Koli bazlı / Hızlı destek). Altta akordeonlar (Ürün özellikleri tablosu: Barkod, Ürün kodu, Koli içi adet, KDV oranı, Grup; Teslimat şekilleri) ve "Benzer ürünler" kaydırmalı şerit. |
 | **Sepet / Onay / Siparişlerim / Sipariş detayı / Hesabım** | Solda satırlar, sağda **yapışkan krem özet kartı** (üstte altın çizgi), geniş siyah birincil buton. |
-| **Giriş / başvuru / davet / şifre** | Krem zemin, beyaz kart, üstte büyük logo, serif başlık, siyah buton. |
+| **Giriş / başvuru / davet / şifre** | Krem zemin, beyaz kart, üstte büyük logo, büyük başlık, siyah buton. |
 | **Admin** | Aynı belirteçler; başlıkta küçük logo + "Yönetim", altın ince çizgi; seçili menü krem-altın zeminde. |
 
 ## Referanstan alınan / alınmayan

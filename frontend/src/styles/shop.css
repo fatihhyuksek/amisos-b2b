@@ -73,9 +73,9 @@
 .ui-mega__head h2,
 .ui-auth__head h1,
 .ui-page h1 {
-  font-family: var(--font-serif);
-  font-weight: 600;
-  letter-spacing: -0.005em;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.03em;
 }
 
 .ui-shop h1 {
@@ -1407,17 +1407,21 @@
 .ui-pcard__add {
   position: relative;
   z-index: 2;
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: var(--control-height);
-  height: var(--control-height);
-  margin-left: auto;
-  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  /* Kartın iç boşluğunu taşarak alt kenara oturan tam genişlik çubuk */
+  margin: var(--space-2) calc(-1 * var(--space-2)) calc(-1 * var(--space-2));
+  padding: 0 var(--space-2);
   border: 0;
-  border-radius: var(--radius-md);
-  background: var(--color-surface-sunken);
-  color: var(--color-text);
+  background: var(--color-accent);
+  color: var(--color-text-on-accent);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
   cursor: pointer;
   transition:
     background-color var(--transition-fast),
@@ -1425,13 +1429,17 @@
 }
 
 .ui-pcard__add .ui-icon {
-  width: 1.375rem;
-  height: 1.375rem;
+  width: 1.125rem;
+  height: 1.125rem;
 }
 
 .ui-pcard__add:hover {
-  background: var(--color-accent);
-  color: var(--color-text-on-accent);
+  background: var(--color-accent-hover);
+}
+
+.ui-pcard__add:focus-visible {
+  outline: 3px solid var(--color-gold);
+  outline-offset: -5px;
 }
 
 .ui-more {
@@ -2475,8 +2483,18 @@
 .ui-footer__main {
   margin-top: var(--space-10);
   padding-block: var(--space-8) var(--space-10);
-  border-top: 1px solid var(--color-gold-line);
-  background: var(--color-surface-sunken);
+  /* Koyu alt bilgi: iki temada da aynı; içerideki bağlantı ve kutular bu belirteçlerle açılır. */
+  --color-surface: #24201c;
+  --color-text: #f7f3eb;
+  --color-text-muted: #c9c0b1;
+  --color-border: #3d3731;
+  --color-gold-line: #dcb47a;
+  --color-bronze: #f2c78a;
+  --color-accent-strong: #f2c78a;
+  --color-focus: #f2c78a;
+  border-radius: 2rem 2rem 0 0;
+  background: #151311;
+  color: var(--color-text);
 }
 
 .ui-footer__cols {

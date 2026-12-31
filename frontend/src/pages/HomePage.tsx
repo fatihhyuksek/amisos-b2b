@@ -48,7 +48,7 @@ const STEPS: { icon: IconName; title: string; text: string }[] = [
   { icon: 'truck', title: 'Görüşme ve sevk', text: 'Ödeme ve teslim görüşülür; siparişiniz sevk edilir.' },
 ]
 
-/** (b) Kategori küçük resim şeridi: her grup için yuvarlak köşeli kare görsel + etiket; yatay kaydırılır. */
+/** (b) Kategori küçük resim şeridi: her grup için yuvarlak görsel + etiket + ürün sayısı; yatay kaydırılır. */
 function CategoryStrip({ groups, loading }: { groups: CatalogGroup[]; loading: boolean }) {
   if (!loading && groups.length === 0) return null
   return (
@@ -89,11 +89,12 @@ function CatStripItem({ group }: { group: CatalogGroup }) {
         )}
       </span>
       <span className="ui-catstrip__name">{group.name}</span>
+      <span className="ui-catstrip__count num">{group.productCount} ürün</span>
     </Link>
   )
 }
 
-/** (c) Geniş kampanya şeridi: CSS ile krem zemin ve ince altın süs çizgileri. */
+/** (c) Geniş kampanya şeridi: sade krem zemin, büyük başlık. */
 function CampaignBand({ mode, section }: { mode: ShopMode; section: HomeSection }) {
   const c = section.config
   const custom = Boolean(c.title?.trim())
@@ -155,7 +156,7 @@ function CampaignBand({ mode, section }: { mode: ShopMode; section: HomeSection 
   )
 }
 
-/** (d) Koleksiyon kartları: ürün sayısı en çok 4 grup; dikey 3:4, sol üstte serif başlık. */
+/** (d) Koleksiyon kartları: ürün sayısı en çok 4 grup; dikey 3:4, sol üstte başlık. */
 function CollectionCards({ groups, groupIds }: { groups: CatalogGroup[]; groupIds?: string[] }) {
   const chosen = (groupIds ?? [])
     .map((id) => groups.find((g) => g.id === id))
@@ -252,7 +253,7 @@ function moreHref(section: HomeSection, groups: CatalogGroup[]): string {
   }
 }
 
-/** (e) Ürün rafı: ortalanmış büyük harf başlık + ızgara ya da kaydırmalı şerit; yükleniyor iskeleti, hata, boşsa gizlenir. */
+/** (e) Ürün rafı: sola yaslı büyük başlık + ızgara ya da kaydırmalı şerit; yükleniyor iskeleti, hata, boşsa gizlenir. */
 function Shelf({ section, groups }: { section: HomeSection; groups: CatalogGroup[] }) {
   const addToCart = useAddToCart()
   const products = useShelf(section)

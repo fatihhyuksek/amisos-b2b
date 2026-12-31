@@ -461,7 +461,7 @@
 }
 
 .ui-quick__hello {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: var(--font-size-lg);
   overflow-wrap: anywhere;
 }
@@ -589,7 +589,7 @@
   grid-auto-columns: calc((100% - 3 * var(--space-3)) / 4.4);
   gap: var(--space-3);
   margin: 0;
-  padding: 0 0 var(--space-2);
+  padding: 5px 5px var(--space-2);
   list-style: none;
   overflow-x: auto;
   scroll-snap-type: x proximity;
@@ -598,8 +598,8 @@
 
 @media (min-width: 40rem) {
   .ui-catstrip ul {
-    grid-auto-columns: 6.5rem;
-    gap: var(--space-4);
+    grid-auto-columns: 7rem;
+    gap: var(--space-6);
   }
 }
 
@@ -623,8 +623,17 @@
   width: 100%;
   aspect-ratio: 1;
   overflow: hidden;
-  border-radius: var(--radius-lg);
+  border-radius: 50%;
   background: var(--color-surface-sunken);
+  box-shadow:
+    0 0 0 3px var(--color-bg),
+    0 0 0 4px var(--color-border);
+}
+
+.ui-catstrip__item:hover .ui-catstrip__img {
+  box-shadow:
+    0 0 0 3px var(--color-bg),
+    0 0 0 5px var(--color-gold-line);
 }
 
 .ui-catstrip__img img {
@@ -667,7 +676,13 @@
   }
 }
 
-/* (c) Geniş kampanya şeridi: CSS ile krem zemin ve ince altın süs çizgileri */
+.ui-catstrip__count {
+  margin-top: calc(-1 * var(--space-1));
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+/* (c) Geniş kampanya şeridi: sade krem zemin, büyük başlık */
 .ui-wideband {
   position: relative;
   display: flex;
@@ -677,17 +692,8 @@
   gap: var(--space-4) var(--space-8);
   min-height: 8.75rem;
   padding: var(--space-6) var(--space-6);
-  border-radius: var(--radius-xl);
+  border-radius: 1.75rem;
   background: var(--color-surface-sunken);
-}
-
-.ui-wideband::before {
-  content: '';
-  position: absolute;
-  inset: 0.5rem;
-  border: 1px solid var(--color-gold-line);
-  border-radius: calc(var(--radius-xl) - 0.5rem);
-  pointer-events: none;
 }
 
 .ui-wideband__text {
@@ -698,19 +704,11 @@
 }
 
 .ui-wideband h2 {
-  font-family: var(--font-serif);
-  font-size: clamp(1.625rem, 1.2rem + 1.4vw, 2.5rem);
-  font-weight: 600;
-  line-height: 1.15;
-}
-
-.ui-wideband h2::after {
-  content: '';
-  display: block;
-  width: 3.5rem;
-  height: 1px;
-  margin-top: var(--space-2);
-  background: var(--color-gold-line);
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
 }
 
 .ui-wideband p {
@@ -792,7 +790,7 @@
 }
 
 .ui-collection__title {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: clamp(1.25rem, 1rem + 1vw, 1.875rem);
   font-weight: 600;
   line-height: 1.1;
@@ -803,39 +801,27 @@
   font-size: var(--font-size-sm);
 }
 
-/* (e) Ortalanmış büyük harf bölüm başlığı */
+/* (e) Sola yaslı büyük bölüm başlığı */
 .ui-bigtitle {
-  position: relative;
   display: flex;
-  justify-content: center;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
 }
 
 .ui-bigtitle h2 {
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.04em;
-  text-align: center;
-  text-transform: uppercase;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
 }
 
 .ui-bigtitle__more {
-  position: absolute;
-  right: 0;
-  bottom: 0;
+  flex: none;
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
-}
-
-@media (max-width: 39.99rem) {
-  .ui-bigtitle {
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-1);
-  }
-
-  .ui-bigtitle__more {
-    position: static;
-  }
 }
 
 /* (f) Simge kutucukları */
@@ -935,7 +921,7 @@
 }
 
 .ui-featblock__panel h2 {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: clamp(1.625rem, 1.2rem + 1vw, 2.125rem);
   font-weight: 600;
   line-height: 1.15;
@@ -1080,7 +1066,7 @@
 .ui-howstrip__no {
   flex: none;
   color: var(--color-gold-line);
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: var(--font-size-2xl);
   font-weight: 600;
   line-height: 1;

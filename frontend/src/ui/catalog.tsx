@@ -150,29 +150,25 @@ export function ProductCard({
           {mode === 'dealer' && onRequest && (
             <AskPriceButton product={p} className="ui-pcard__ask ui-button--sm" />
           )}
-          {mode === 'dealer' &&
-            !onRequest &&
-            (onAdd ? (
-              <button
-                type="button"
-                className="ui-pcard__add"
-                aria-label={addLabel}
-                title="Sepete ekle"
-                onClick={() => onAdd(p)}
-              >
-                <Icon name="bagPlus" />
-              </button>
-            ) : (
-              <Link to={href} className="ui-pcard__add" aria-label={addLabel} title="Sepete ekle">
-                <Icon name="bagPlus" />
-              </Link>
-            ))}
         </div>
         <p className="ui-pcard__case num">
           <Icon name="boxes" />
           Koli içi {p.caseQuantity} adet
         </p>
       </div>
+      {mode === 'dealer' &&
+        !onRequest &&
+        (onAdd ? (
+          <button type="button" className="ui-pcard__add" aria-label={addLabel} onClick={() => onAdd(p)}>
+            <Icon name="bagPlus" />
+            Sepete ekle
+          </button>
+        ) : (
+          <Link to={href} className="ui-pcard__add" aria-label={addLabel}>
+            <Icon name="bagPlus" />
+            Sepete ekle
+          </Link>
+        ))}
     </li>
   )
 }
