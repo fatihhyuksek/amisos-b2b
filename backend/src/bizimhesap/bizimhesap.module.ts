@@ -14,6 +14,11 @@ const settingsSchema = z.object({
   autoSync: z.boolean(),
 });
 const syncSchema = z.object({ confirm: z.boolean().default(false) });
+const importSchema = z.object({
+  keys: z.array(z.string().min(1).max(64)).min(1, 'En az bir ürün seçin.').max(500, 'Bir seferde en fazla 500 ürün eklenebilir.')
+    .transform((a) => [...new Set(a)]),
+  groupId: z.uuid('Ürün grubu seçin.'),
+});
 
 @Controller('admin/bizimhesap')
 @UseGuards(JsonOnlyGuard, AdminGuard)
@@ -35,6 +40,18 @@ export class AdminBizimhesapController {
   @HttpCode(200)
   check() {
     return this.service.check();
+  }
+
+  @Post('missing')
+  @HttpCode(200)
+  missing() {
+    return this.service.missing();
+  }
+
+  @Post('import')
+  @HttpCode(200)
+  import(@Body({ schema: importSchema }) body: { keys: string[]; groupId: string }, @CurrentUser() admin: AuthIdentity) {
+    return this.service.importMissing(body, admin.id);
   }
 
   @Post('sync')

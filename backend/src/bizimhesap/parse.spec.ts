@@ -1,4 +1,4 @@
-import { matchProducts, parseQuantity, priceFields, rowsOf, type LocalProduct } from './parse.js';
+import { matchProducts, missingProducts, parseQuantity, priceFields, rowsOf, type LocalProduct } from './parse.js';
 
 const local = (over: Partial<LocalProduct>): LocalProduct => ({
   id: 'p', name: 'Ürün', barcode: '869', code: null, bizimhesapId: null, stockStatus: 'in_stock', ...over,
@@ -40,6 +40,33 @@ describe('BizimHesap yanıtı', () => {
   it('yinelenen barkodu belirsiz sayar, eşlemez', () => {
     const r = matchProducts([local({ barcode: '111' })], [{ id: 1, barcode: '111' }, { id: 2, barcode: '111' }], null);
     expect(r).toMatchObject({ matches: [], ambiguous: 1 });
+  });
+
+  it('eksik ürünler: sitedekiler çıkar, barkodsuza geçici barkod, yinelenen barkod eklenemez', () => {
+    const items = missingProducts(
+      [local({ id: 'a', barcode: '111', code: 'K1', name: 'Var olan' }), local({ id: 'b', barcode: 'BH-x', bizimhesapId: 'R2' })],
+      [
+        { id: 'R1', barcode: '111', title: 'Var olan' },
+        { id: 'R2', barcode: '', title: 'ID ile var' },
+        { id: 'R3', barcode: '333', code: 'K1', title: 'Yeni', quantity: 4 },
+        { id: 'ABCDEFGHIJKLMN', barcode: '', title: 'VAR  OLAN' },
+        { id: 'R5', barcode: '555', title: 'Çift' },
+        { id: 'R6', barcode: '555', title: 'Çift 2' },
+        { id: 'R7', barcode: '777', title: '' },
+      ],
+      null,
+    );
+    expect(items.map((m) => [m.name, m.key, m.code])).toEqual([
+      ['(adsız)', null, null], ['Çift', null, null], ['Çift 2', null, null],
+      ['VAR  OLAN', 'BH-ABCDEFGHIJ', null], ['Yeni', '333', null],
+    ]);
+    expect(items[3]).toMatchObject({ temporaryBarcode: true, note: 'Sitede aynı adlı ürün var' });
+    expect(items[4]).toMatchObject({ quantity: 4, note: expect.stringContaining('kodsuz') as string });
+  });
+
+  it('ID başlangıcı aynı olan barkodsuz ürünlere farklı geçici barkod verir', () => {
+    const items = missingProducts([], [{ id: 'AAAAAAAAAA1', title: 'a' }, { id: 'AAAAAAAAAA2', title: 'b' }, { id: 'BBBBBBBBBB1', title: 'c' }], null);
+    expect(items.map((m) => m.key)).toEqual(['BH-AAAAAAAAAA1', 'BH-AAAAAAAAAA2', 'BH-BBBBBBBBBB']);
   });
 
   it('alış fiyatını göstermez', () => {

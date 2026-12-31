@@ -1986,6 +1986,30 @@ export async function saveBizimhesap(input: BizimhesapStatus['settings']): Promi
 export async function checkBizimhesap(): Promise<BizimhesapCheck> {
   return (await (await post('/admin/bizimhesap/check')).json()) as BizimhesapCheck
 }
+export interface BizimhesapMissing {
+  key: string | null
+  name: string
+  barcode: string | null
+  temporaryBarcode: boolean
+  quantity: number | null
+  prices: Record<string, string>
+  note: string | null
+}
+export async function fetchBizimhesapMissing(): Promise<{ remoteCount: number; items: BizimhesapMissing[] }> {
+  return (await (await post('/admin/bizimhesap/missing')).json()) as {
+    remoteCount: number
+    items: BizimhesapMissing[]
+  }
+}
+export async function importBizimhesap(
+  keys: string[],
+  groupId: string,
+): Promise<{ created: number; skipped: number }> {
+  return (await (await post('/admin/bizimhesap/import', { keys, groupId })).json()) as {
+    created: number
+    skipped: number
+  }
+}
 export async function syncBizimhesap(confirm: boolean): Promise<void> {
   await post('/admin/bizimhesap/sync', { confirm })
 }
