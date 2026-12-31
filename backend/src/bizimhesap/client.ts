@@ -6,7 +6,8 @@ import { IntegrationsStore } from '../integrations/integrations.store.js';
 import { BizimhesapError, rowsOf, type Raw } from './parse.js';
 
 export const BIZIMHESAP_FETCH = Symbol('BIZIMHESAP_FETCH');
-const BASE = 'https://bizimhesap.com/api/b2b';
+/** Belgede yazan bizimhesap.com adresi buraya kalıcı yönlendiriyor (308, 2026-12-31). */
+const BASE = 'https://uygulama.bizimhesap.com/api/b2b';
 /** Resmî belgede herkese açık yazan sabit B2B anahtarı; hesaba özel gizli değer Token'dır. */
 const PUBLIC_KEY = 'BZMHB2B724018943908D0B82491F203F';
 const TIMEOUT_MS = 45_000;
@@ -43,7 +44,8 @@ export class BizimhesapClient {
     try {
       const res = await this.http(`${BASE}/${path}`, {
         headers: { Key: PUBLIC_KEY, Token: token, Accept: 'application/json' },
-        redirect: 'error',
+        // Yönlendirme izlenmez: anahtar başka bir adrese gönderilmesin.
+        redirect: 'manual',
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
       status = res.status;
@@ -53,6 +55,9 @@ export class BizimhesapClient {
     }
     if (status === 401 || status === 403) {
       throw new BizimhesapError('BizimHesap anahtarı kabul edilmedi. Entegrasyonlar sayfasından yeniden girin.');
+    }
+    if (status >= 300 && status < 400) {
+      throw new BizimhesapError('BizimHesap servis adresi değişmiş; bağlantı kodunun güncellenmesi gerekiyor.');
     }
     if (status !== 200) throw new BizimhesapError(`BizimHesap ${what} isteğine ${status} yanıtı verdi.`);
     let json: unknown;
