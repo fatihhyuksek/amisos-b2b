@@ -16,7 +16,8 @@ import { Link } from '../Link'
 import { useShopMode, type ShopMode } from '../shop/mode'
 import { usePageTitle } from '../shop/pageTitle'
 import { PriceListButton } from '../shop/PriceListButton'
-import { PromoCarousel } from '../shop/PromoCarousel'
+import { Hero } from '../shop/Hero'
+import { Marquee } from '../shop/Marquee'
 import { loginHref } from '../shop/returnTo'
 import { useAddToCart } from '../shop/useAddToCart'
 import { useBanners } from '../shop/useBanners'
@@ -24,6 +25,8 @@ import { useCatalogGroups } from '../shop/useCatalogGroups'
 import { usePriceListDownload } from '../shop/usePriceListDownload'
 import { catalogHref } from '../shop/catalogHref'
 import { ErrorAlert, ProductCard, ProductCardSkeleton } from '../ui/catalog'
+import { LineArt, Scene, ShelfRow } from '../ui/Art'
+import { artKind } from '../ui/artKind'
 import { Icon, type IconName } from '../ui/Icon'
 import { DealerQuick } from './home/DealerQuick'
 import { audienceOk, SHELF_TITLES, useHomeLayout } from '../shop/homeLayout'
@@ -60,6 +63,21 @@ function CategoryStrip({ groups, loading }: { groups: CatalogGroup[]; loading: b
               <span className="ui-catstrip__img ui-skeleton" />
             </li>
           ))}
+        {groups.length > 0 && (
+          <li>
+            <Link to="/katalog" className="ui-catstrip__item">
+              <span className="ui-catstrip__img ui-catstrip__img--all">
+                Tüm
+                <br />
+                ürünler
+              </span>
+              <span className="ui-catstrip__name">Tüm ürünler</span>
+              <span className="ui-catstrip__count num">
+                {groups.reduce((n, g) => n + g.productCount, 0)} ürün
+              </span>
+            </Link>
+          </li>
+        )}
         {groups.map((g) => (
           <li key={g.id}>
             <CatStripItem group={g} />
@@ -85,7 +103,7 @@ function CatStripItem({ group }: { group: CatalogGroup }) {
             onError={() => setFailed(true)}
           />
         ) : (
-          <img className="ui-img__ph" src="/brand/logo-64.webp" alt="" width={64} height={64} />
+          <LineArt kind={artKind(group.name)} />
         )}
       </span>
       <span className="ui-catstrip__name">{group.name}</span>
@@ -94,7 +112,21 @@ function CatStripItem({ group }: { group: CatalogGroup }) {
   )
 }
 
-/** (c) Geniş kampanya şeridi: sade krem zemin, büyük başlık. */
+/** Şeridin arkasındaki dev marka yazısı ve raf çizimi (dekoratif). */
+function BandArt() {
+  return (
+    <div className="ui-wideband__art" aria-hidden="true">
+      <svg viewBox="0 0 1200 330" focusable="false">
+        <text x="600" y="290" textAnchor="middle" textLength="1180" lengthAdjust="spacingAndGlyphs">
+          AMİSOS
+        </text>
+      </svg>
+      <ShelfRow />
+    </div>
+  )
+}
+
+/** (c) Geniş kampanya şeridi: tam genişlik krem zemin, büyük başlık, raf çizimi. */
 function CampaignBand({ mode, section }: { mode: ShopMode; section: HomeSection }) {
   const c = section.config
   const custom = Boolean(c.title?.trim())
@@ -102,6 +134,7 @@ function CampaignBand({ mode, section }: { mode: ShopMode; section: HomeSection 
   if (custom)
     return (
       <section className="ui-wideband" aria-labelledby={`${section.id}-title`}>
+        <BandArt />
         <div className="ui-wideband__text">
           <h2 id={`${section.id}-title`}>{c.title}</h2>
           {c.text && <p>{c.text}</p>}
@@ -118,11 +151,16 @@ function CampaignBand({ mode, section }: { mode: ShopMode; section: HomeSection 
     )
   return (
     <section className="ui-wideband" aria-labelledby="band-title">
+      <BandArt />
       <div className="ui-wideband__text">
         {mode === 'guest' ? (
           <>
-            <h2 id="band-title">Bayimiz olun</h2>
-            <p>Bayiye özel iskontolu toptan fiyatlar, koli bazlı ön sipariş ve hızlı destek.</p>
+            <h2 id="band-title">
+              Rafınızı biz
+              <br />
+              dolduralım.
+            </h2>
+            <p>Bayimiz olun: size özel iskonto, koli bazlı ön sipariş ve hızlı destek.</p>
           </>
         ) : (
           <>
@@ -217,6 +255,23 @@ function loadFor(section: HomeSection): ShelfLoad | null {
   }
 }
 
+/**
+ * Kaynağı boş raf (yeni açılan mağazada henüz "yeni", "öne çıkan" ya da satış yokken) sayfayı boş bırakmasın diye
+ * en kalabalık gruplardan birini, kendi adıyla gösterir. Elle seçilen ve grup rafları olduğu gibi kalır.
+ */
+function withFallback(section: HomeSection, group: CatalogGroup | undefined): HomeSection {
+  const c = section.config
+  if (!group || !section.productIds || section.productIds.length > 0) return section
+  if (c.source === 'manual' || c.source === 'group') return section
+  return {
+    ...section,
+    title: group.name,
+    subtitle: undefined,
+    productIds: undefined,
+    config: { source: 'group', groupId: group.id, limit: c.limit, layout: c.layout, panelText: '' },
+  }
+}
+
 function useShelf(section: HomeSection) {
   const { refresh } = useAuth()
   const load = loadFor(section)
@@ -253,8 +308,18 @@ function moreHref(section: HomeSection, groups: CatalogGroup[]): string {
   }
 }
 
+const POSTERS = ['Koli koli gelsin.', 'Rafta fark yaratın.', 'Vitrine yakışır.']
+
 /** (e) Ürün rafı: sola yaslı büyük başlık + ızgara ya da kaydırmalı şerit; yükleniyor iskeleti, hata, boşsa gizlenir. */
-function Shelf({ section, groups }: { section: HomeSection; groups: CatalogGroup[] }) {
+function Shelf({
+  section,
+  groups,
+  variant,
+}: {
+  section: HomeSection
+  groups: CatalogGroup[]
+  variant: number
+}) {
   const addToCart = useAddToCart()
   const products = useShelf(section)
   const scroller = useRef<HTMLUListElement>(null)
@@ -317,6 +382,17 @@ function Shelf({ section, groups }: { section: HomeSection; groups: CatalogGroup
       )}
       {products.state.status === 'ready' && !carousel && (
         <ul className="ui-pgrid ui-pgrid--home">
+          <li className="ui-poster">
+            <Scene variant={variant} />
+            <div className="ui-poster__text">
+              <span className="ui-poster__brand">AMİSOS B2B</span>
+              <strong>{POSTERS[variant % POSTERS.length]}</strong>
+              <Link to={moreHref(section, groups)} className="ui-poster__btn" aria-label={`${title}: tümünü gör`}>
+                Tümünü gör
+                <Icon name="arrowRight" />
+              </Link>
+            </div>
+          </li>
           {products.state.data.map((p) => (
             <ProductCard key={p.id} product={p} onAdd={(prod) => void addToCart(prod)} />
           ))}
@@ -384,6 +460,7 @@ function PromoPanel({ section, groups }: { section: HomeSection; groups: Catalog
   return (
     <section className="ui-featblock" aria-labelledby={`${section.id}-title`}>
       <div className="ui-featblock__panel">
+        <Scene variant={2} />
         <h2 id={`${section.id}-title`}>{title}</h2>
         {text && <p>{text}</p>}
         <Link to={link} className="ui-featblock__btn">
@@ -439,7 +516,13 @@ function PromoPanel({ section, groups }: { section: HomeSection; groups: Catalog
 function HowItWorks() {
   return (
     <section aria-labelledby="steps-title" className="ui-howstrip">
-      <h2 id="steps-title">Nasıl çalışır?</h2>
+      <div className="ui-howstrip__lead">
+        <h2 id="steps-title">Nasıl çalışır?</h2>
+        <p>
+          <span className="ui-howstrip__big num">{STEPS.length}</span>
+          <span>adımda ön sipariş</span>
+        </p>
+      </div>
       <ol>
         {STEPS.map((st, i) => (
           <li key={st.title}>
@@ -465,28 +548,50 @@ export function HomePage() {
   const layout = useHomeLayout()
   const groupList = groups.state.status === 'ready' ? groups.state.data : []
 
+  const enabled = layout.status === 'ready' ? layout.sections.filter((s) => s.enabled) : []
+  const largest = [...groupList].sort((a, b) => b.productCount - a.productCount)
+  const shelves = enabled.filter((s) => s.type === 'productShelf' || s.type === 'promoPanel')
+  // Kayan şerit kampanya şeridinin hemen altında; o bölüm kapalıysa sayfanın sonunda.
+  const bandId = enabled.find((s) => s.type === 'campaignStrip')?.id
+
   function render(s: HomeSection) {
+    const shelfNo = shelves.indexOf(s)
     switch (s.type) {
       case 'hero':
-        return banners.status === 'ready' ? <PromoCarousel key={s.id} banners={banners.items} /> : null
+        return banners.status === 'ready' ? (
+          <Hero
+            key={s.id}
+            banners={banners.items}
+            mode={mode}
+            total={groupList.reduce((n, g) => n + g.productCount, 0)}
+          />
+        ) : null
       case 'categoryStrip':
         return <CategoryStrip key={s.id} groups={groupList} loading={groups.state.status === 'loading'} />
       case 'campaignStrip':
-        if (!audienceOk(s.config.audience, mode)) return null
+        if (!audienceOk(s.config.audience, mode)) return <Marquee key={s.id} />
         return (
           <Fragment key={s.id}>
             <CampaignBand mode={mode} section={s} />
+            {s.id === bandId && <Marquee />}
             {mode === 'dealer' && <DealerQuick />}
           </Fragment>
         )
       case 'collections':
         return <CollectionCards key={s.id} groups={groupList} groupIds={s.config.groupIds} />
       case 'productShelf':
-        return <Shelf key={s.id} section={s} groups={groupList} />
+        return (
+          <Shelf
+            key={s.id}
+            section={withFallback(s, largest[shelfNo])}
+            groups={groupList}
+            variant={shelfNo}
+          />
+        )
       case 'iconTiles':
         return <IconTiles key={s.id} mode={mode} />
       case 'promoPanel':
-        return <PromoPanel key={s.id} section={s} groups={groupList} />
+        return <PromoPanel key={s.id} section={withFallback(s, largest[shelfNo])} groups={groupList} />
       case 'howItWorks':
         return audienceOk(s.config.audience ?? 'guest', mode) ? <HowItWorks key={s.id} /> : null
       case 'trustStrip':
@@ -499,13 +604,14 @@ export function HomePage() {
   }
 
   return (
-    <ShopLayout footerTrust={false}>
+    <ShopLayout marquee={false}>
       <h1 className="visually-hidden">AMİSOS B2B: züccaciye toptan ön sipariş portalı</h1>
       {layout.status === 'loading' ? (
         <div className="ui-skeleton" style={{ height: '16rem' }} aria-hidden="true" />
       ) : (
-        layout.sections.filter((s) => s.enabled).map(render)
+        enabled.map(render)
       )}
+      {layout.status === 'ready' && !bandId && <Marquee />}
     </ShopLayout>
   )
 }

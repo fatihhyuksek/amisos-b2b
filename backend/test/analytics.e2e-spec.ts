@@ -521,14 +521,16 @@ describe('Analitik ve vitrin (e2e)', () => {
     const section = (over: Record<string, unknown>) => ({ id: randomUUID().slice(0, 12), enabled: true, ...over });
     const putHome = (sections: unknown[], agent: { put(url: string): request.Test } = admin) => agent.put('/api/admin/site/home').send({ sections });
 
-    it('varsayılan home mevcut sırayı ve "En çok satanlar" rafını üretir; /api/site yanıtında home/navigation/announcements', async () => {
+    it('varsayılan home K-88 sırasını ve "En çok satanlar" rafını üretir; /api/site yanıtında home/navigation/announcements', async () => {
       const home = (await admin.get('/api/admin/site/home').expect(200)).body;
       expect(home.sections.map((s: { type: string }) => s.type)).toEqual([
-        'hero', 'categoryStrip', 'campaignStrip', 'collections', 'productShelf', 'productShelf', 'iconTiles', 'promoPanel', 'howItWorks', 'trustStrip',
+        'hero', 'categoryStrip', 'howItWorks', 'productShelf', 'campaignStrip', 'productShelf', 'promoPanel', 'collections', 'iconTiles', 'trustStrip',
       ]);
       expect(home.sections.some((s: { title?: string }) => s.title === 'En çok satanlar')).toBe(true);
       const site = (await request(server()).get('/api/site').expect(200)).body;
-      expect(site.home.sections.length).toBe(home.sections.length);
+      // Herkese açık yanıtta yalnızca açık bölümler var; iconTiles ve trustStrip varsayılan olarak kapalıdır.
+      expect(site.home.sections.length).toBe(home.sections.filter((s: { enabled: boolean }) => s.enabled).length);
+      expect(site.home.sections.length).toBe(8);
       expect(site.navigation.isDefault).toBe(true);
       expect(site.announcements.items).toEqual([{ text: 'Toptan satış portalı · Fiyatlar KDV hariçtir' }]);
       expect(site.announcement).toBe('Toptan satış portalı · Fiyatlar KDV hariçtir');

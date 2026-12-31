@@ -67,12 +67,11 @@ metrikler rapor biçiminde: `{ current, previous, percent | null }` (önceki eş
   En fazla 20 bölüm; `id` istemci üretir. Bilinmeyen tip **400**.
 - `navigation`: `{ items: [{ type: "group"|"featured"|"new"|"bestSellers"|"link", groupId?, label?, href? }] }` (≤12).
   Boşsa varsayılan: aktif gruplar + Öne Çıkanlar + Yeni Ürünler.
-- `announcements`: `{ items: [{ text (≤120), link? }] }` (≤5) — üst şeritte döner (eski tek `announcement` alanı ilk öğe
+- `announcements`: `{ items: [{ text (≤120), link? }] }` (≤5) — koyu kayan şeritte döner (eski tek `announcement` alanı ilk öğe
   olarak taşınır, geriye uyumlu okunur).
 - Uçlar: `GET /api/site` yanıtına `home`, `navigation`, `announcements`; Admin `GET/PUT /api/admin/site/home`,
-  `GET/PUT /api/admin/site/navigation`, `GET/PUT /api/admin/site/announcements`. Varsayılan `home` mevcut ana sayfa
-  sırasını üretir (hero, categoryStrip, campaignStrip, collections, productShelf new, iconTiles, promoPanel featured,
-  howItWorks guest, trustStrip) + "En çok satanlar" rafı.
+  `GET/PUT /api/admin/site/navigation`, `GET/PUT /api/admin/site/announcements`. Varsayılan `home` sırası
+  aşağıdadır (K-88).
 - `GET /api/site/home` yanıtında raf/promo bölümleri için çözülmüş `productIds` (sunucu kaynağı hesaplar; boşsa bölüm
   arayüzde gizlenir).
 
@@ -130,8 +129,8 @@ Alan adları sözleşmedeki gibidir; aşağıdakiler belirsiz noktalarda verilen
   `productShelf`: `limit` 4–24 (varsayılan 12), `layout` varsayılan `grid`, `source=group` için `groupId`, `source=manual` için ≥1 `productIds` (≤ 24). `promoPanel` aynı kaynak alanları + `limit` (varsayılan 8),
   `panelTitle` ≤ 80, `panelText` ≤ 240, `buttonLabel` ≤ 30, `buttonLink` uygulama içi yol. `campaignStrip`: `audience` (varsayılan `all`), `title` ≤ 80, `text` ≤ 240, `buttonLabel` ≤ 30, `buttonLink` uygulama içi yol.
   `howItWorks.audience` varsayılan `guest`. `collections.groupIds` ≤ 4. Bağlantılar "/" ile başlayan yol olmalıdır ("//", `javascript:` vb. reddedilir).
-- Varsayılan `home` (kayıt yokken): hero, categoryStrip, campaignStrip(all), collections, productShelf `shelf-new` (new, 5), productShelf `shelf-best` "En çok satanlar" (bestSellers, 5), iconTiles,
-  promoPanel `promo-featured` (featured, 8, "Öne çıkan ürünler"), howItWorks(guest), trustStrip. Frontend'in `DEFAULT_SECTIONS` değerleriyle aynı sırada.
+- Varsayılan `home` (kayıt yokken, K-88): hero, categoryStrip, howItWorks(guest), productShelf `shelf-best` "En çok satanlar" (bestSellers, 5), campaignStrip(all), productShelf `shelf-new` (new, 5),
+  promoPanel `promo-featured` (featured, 8, "Öne çıkan ürünler"), collections; iconTiles ve trustStrip kapalı gelir.
 - `GET /api/site/home`: yalnızca AÇIK bölümler. Raf/promo bölümlerine `productIds` (çözülmüş, en çok `limit` adet; aktif ürün+grup; `manual` verilen sıra korunur, pasif/bilinmeyen elenir; `new` = son 30 gün,
   yeniden eskiye; `featured` ve `group` ada göre), `collections` bölümünde `config.groupIds` çözülmüş (seçilen aktif gruplar; boşsa en çok aktif ürünlü 4 grup). Aynı kaynak için tek sorgu; fiyat alanı yok.
   `GET /api/site` yanıtındaki `home` kapalı bölümleri çıkarılmış, ÇÖZÜLMEMİŞ ayardır.

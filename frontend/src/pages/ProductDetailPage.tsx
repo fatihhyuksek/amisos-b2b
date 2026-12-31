@@ -19,6 +19,7 @@ import { Button, Price, QuantityStepper, StockBadge } from '../ui/components'
 import { ErrorAlert, ProductCard, ProductImage } from '../ui/catalog'
 import { formatPercent } from '../ui/format'
 import { Icon, type IconName } from '../ui/Icon'
+import { artKind } from '../ui/artKind'
 import { catalogHref } from '../shop/catalogHref'
 import { CONTACT, WHATSAPP_HREF } from '../shop/contact'
 import { DELIVERY_LABEL } from '../shop/delivery'
@@ -60,7 +61,7 @@ function Gallery({ product }: { product: CatalogProduct }) {
     return (
       <div className="ui-gallery">
         <div className="ui-gallery__main">
-          <ProductImage alt="" ratio="1" />
+          <ProductImage alt="" ratio="1" art={artKind(product.name, product.groupName)} />
         </div>
       </div>
     )
