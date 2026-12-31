@@ -31,6 +31,9 @@ services:
       # Gönderen adres; Brevo'da doğrulanmış olmalı.
       - key: MAIL_FROM
         sync: false
+      # BizimHesap API anahtarı (isteğe bağlı): stok bilgisini okumak için.
+      - key: BIZIMHESAP_TOKEN
+        sync: false
       - key: SMTP_HOST
         value: smtp-relay.brevo.com
       # Ücretsiz planda 25, 465 ve 587 kapalıdır; Brevo 2525'i de kabul eder.

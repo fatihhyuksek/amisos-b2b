@@ -13,6 +13,7 @@ import { MailModule } from './mail/mail.service.js';
 import { validateEnv } from './config/env.js';
 import { DatabaseModule } from './database/database.module.js';
 import { CatalogModule } from './catalog/catalog.module.js';
+import { BizimhesapModule } from './bizimhesap/bizimhesap.module.js';
 import { BannersModule } from './banners/banners.module.js';
 import { ReportsModule } from './reports/reports.module.js';
 import { OrdersModule } from './orders/orders.module.js';
@@ -38,6 +39,7 @@ import { HealthController } from './health/health.controller.js';
     CatalogModule,
     OrdersModule,
     BannersModule,
+    BizimhesapModule,
     ReportsModule,
     AccountModule,
     SiteModule,

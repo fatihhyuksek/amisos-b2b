@@ -21,6 +21,15 @@ bilgisayarda bir şey çalıştırmak gerekmez.
 
 E-posta bilgileri girilmezse site açılır ama e-posta gitmez; Admin → Bildirimler'de hatalı görünür.
 
+## BizimHesap (stok okuma, isteğe bağlı)
+
+1. BizimHesap'tan hesabınıza ait API anahtarını (token) alın.
+2. Render'da **Environment** bölümüne `BIZIMHESAP_TOKEN` adıyla ekleyip kaydedin. Anahtarı depoya veya mesaja yazmayın.
+3. Admin → **BizimHesap** → **Bağlantıyı sına** (hiçbir şeyi değiştirmez). Depoyu seçin, eşleşmeleri kontrol edin,
+   **Stokları güncelle** deyin. İlk başarılı güncellemeden sonra otomatik güncelleme açılabilir.
+
+Site uykudayken otomatik güncelleme çalışmaz; uyandıktan sonra en geç on dakika içinde yakalar.
+
 ## Kendi alan adı
 
 1. Render'da hizmet → **Settings → Custom Domains** bölümüne alan adını ekleyin, gösterilen DNS kaydını alan adı
