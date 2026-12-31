@@ -1989,3 +1989,36 @@ export async function checkBizimhesap(): Promise<BizimhesapCheck> {
 export async function syncBizimhesap(confirm: boolean): Promise<void> {
   await post('/admin/bizimhesap/sync', { confirm })
 }
+
+// ---------- K-90: Entegrasyonlar ----------
+export interface IntegrationState {
+  enabled: boolean
+  /** Ayarın kaynağı: panel, sunucu ortamı (env) ya da bağlı değil (null). */
+  source: 'panel' | 'env' | null
+  needsReentry: boolean
+  lastRun: { at: string; ok: boolean; message: string } | null
+}
+export interface EmailSettings {
+  host: string
+  port: number
+  user: string
+  fromEmail: string
+}
+export interface Integrations {
+  bizimhesap: IntegrationState
+  email: IntegrationState & { config: EmailSettings }
+}
+export type IntegrationKey = keyof Integrations
+export function fetchIntegrations(signal?: AbortSignal): Promise<Integrations> {
+  return getJson('/admin/integrations', signal)
+}
+const integrationsOf = async (res: Promise<Response>) => (await (await res).json()) as Integrations
+export const saveBizimhesapToken = (token: string) =>
+  integrationsOf(put('/admin/integrations/bizimhesap', { token }))
+export const saveEmailSettings = (input: EmailSettings & { pass?: string }) =>
+  integrationsOf(put('/admin/integrations/email', input))
+export const testEmailSettings = () => integrationsOf(post('/admin/integrations/email/test'))
+export const setIntegrationEnabled = (key: IntegrationKey, enabled: boolean) =>
+  integrationsOf(put(`/admin/integrations/${key}/enabled`, { enabled }))
+export const disconnectIntegration = (key: IntegrationKey) =>
+  integrationsOf(del(`/admin/integrations/${key}`))

@@ -33,6 +33,7 @@ import { InfoPage } from './pages/InfoPage'
 import { QuickOrderPage } from './pages/QuickOrderPage'
 import { AdminAccountPage } from './admin/AdminAccountPage'
 import { AuditPage } from './admin/AuditPage'
+import { IntegrationsPage } from './admin/IntegrationsPage'
 import { BizimhesapPage } from './admin/BizimhesapPage'
 import { SiteSettingsPage } from './admin/SiteSettingsPage'
 import { CartPage } from './pages/CartPage'
@@ -309,6 +310,12 @@ function Routes() {
       return (
         <Protected area="admin">
           <SiteSettingsPage />
+        </Protected>
+      )
+    case '/yonetim/entegrasyonlar':
+      return (
+        <Protected area="admin">
+          <IntegrationsPage />
         </Protected>
       )
     case '/yonetim/bizimhesap':

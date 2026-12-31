@@ -19,13 +19,16 @@ bilgisayarda bir şey çalıştırmak gerekmez.
 4. **Apply** deyin. Site `https://….onrender.com` adresinde açılır; yönetim girişi `/yonetim/giris`.
 5. İlk girişten sonra Render'da **Environment** bölümünden `ADMIN_PASSWORD` değerini silin.
 
+SMTP bilgileri kurulumdan sonra Admin → **Entegrasyonlar** sayfasından da girilebilir; paneldeki değer önceliklidir. Panelden
+girilen anahtarlar şifreli saklanır. Veritabanı şifresi değişirse yeniden girilmeleri gerekir.
+
 E-posta bilgileri girilmezse site açılır ama e-posta gitmez; Admin → Bildirimler'de hatalı görünür.
 
 ## BizimHesap (stok okuma, isteğe bağlı)
 
 1. BizimHesap'tan hesabınıza ait API anahtarını (token) alın.
-2. Render'da **Environment** bölümüne `BIZIMHESAP_TOKEN` adıyla ekleyip kaydedin. Anahtarı depoya veya mesaja yazmayın.
-3. Admin → **BizimHesap** → **Bağlantıyı sına** (hiçbir şeyi değiştirmez). Depoyu seçin, eşleşmeleri kontrol edin,
+2. Admin → **Entegrasyonlar** → BizimHesap bölümüne girip kaydedin. Anahtarı depoya veya mesaja yazmayın.
+3. Admin → **BizimHesap stok** → **Bağlantıyı sına** (hiçbir şeyi değiştirmez). Depoyu seçin, eşleşmeleri kontrol edin,
    **Stokları güncelle** deyin. İlk başarılı güncellemeden sonra otomatik güncelleme açılabilir.
 
 Site uykudayken otomatik güncelleme çalışmaz; uyandıktan sonra en geç on dakika içinde yakalar.

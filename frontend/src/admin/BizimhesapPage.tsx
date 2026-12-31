@@ -9,6 +9,7 @@ import {
   type BizimhesapCheck,
   type BizimhesapStatus,
 } from '../api'
+import { Link } from '../Link'
 import { ErrorAlert } from '../ui/catalog'
 import { Alert, Button, Checkbox } from '../ui/components'
 import { AdminLayout } from './AdminLayout'
@@ -22,7 +23,7 @@ const messageOf = (e: unknown) =>
 export function BizimhesapPage() {
   const { state, reload } = useLoad(fetchBizimhesap, 'bizimhesap')
   return (
-    <AdminLayout title="BizimHesap">
+    <AdminLayout title="BizimHesap stok">
       {state.status === 'loading' && <SkeletonRows rows={4} />}
       {state.status === 'error' && <ErrorAlert onRetry={reload}>BizimHesap durumu alınamadı.</ErrorAlert>}
       {state.status === 'ready' &&
@@ -33,20 +34,10 @@ export function BizimhesapPage() {
 
 function NotConfigured() {
   return (
-    <div className="adm-stack">
-      <Alert tone="warning">BizimHesap bağlantısı kapalı: anahtar girilmemiş.</Alert>
-      <Panel title="Nasıl bağlanır?">
-        <ol>
-          <li>BizimHesap’tan hesabınıza ait API anahtarını (token) alın.</li>
-          <li>
-            Render’da siteyi açıp <strong>Environment</strong> bölümüne <code>BIZIMHESAP_TOKEN</code> adıyla ekleyin
-            ve kaydedin.
-          </li>
-          <li>Site yeniden açılınca bu sayfaya dönüp bağlantıyı sınayın.</li>
-        </ol>
-        <p className="muted">Anahtarı kimseyle paylaşmayın. Bu sayfada hiçbir zaman gösterilmez.</p>
-      </Panel>
-    </div>
+    <Alert tone="warning">
+      BizimHesap bağlantısı kapalı. API anahtarını <Link to="/yonetim/entegrasyonlar">Entegrasyonlar</Link>{' '}
+      sayfasından girin.
+    </Alert>
   )
 }
 

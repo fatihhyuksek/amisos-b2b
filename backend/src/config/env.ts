@@ -28,6 +28,8 @@ export interface Env {
   MEDIA_DIR: string;
   /** `disk`: yalnızca MEDIA_DIR. `database`: içerik veritabanında kalıcıdır, MEDIA_DIR önbellek olur (kalıcı diski olmayan barındırma). */
   MEDIA_STORAGE: 'disk' | 'database';
+  /** K-90: panelden girilen anahtarları şifreler. Boşsa veritabanı şifresinden türetilir. */
+  INTEGRATION_SECRET?: string;
   /** K-89: BizimHesap hesabına ait API anahtarı (token). Boşsa bağlantı kapalıdır. */
   BIZIMHESAP_TOKEN?: string;
   /** K-82: verilirse backend vitrini (derlenmiş frontend) sunar ve sayfaya özel meta enjekte eder (canlıda `frontend/dist`). */
@@ -114,6 +116,7 @@ export function validateEnv(raw: Record<string, unknown>): Env {
 
   return {
     MEDIA_STORAGE: mediaStorage,
+    INTEGRATION_SECRET: text(raw.INTEGRATION_SECRET),
     BIZIMHESAP_TOKEN: text(raw.BIZIMHESAP_TOKEN),
     SMTP_HOST: text(raw.SMTP_HOST),
     SMTP_PORT: smtpPort,

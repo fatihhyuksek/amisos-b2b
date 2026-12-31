@@ -9,11 +9,13 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { AuthModule } from './auth/auth.module.js';
 import { ClockModule } from './common/clock.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
-import { MailModule } from './mail/mail.service.js';
+import { MailModule } from './mail/mail.module.js';
 import { validateEnv } from './config/env.js';
 import { DatabaseModule } from './database/database.module.js';
 import { CatalogModule } from './catalog/catalog.module.js';
 import { BizimhesapModule } from './bizimhesap/bizimhesap.module.js';
+import { IntegrationsModule } from './integrations/integrations.module.js';
+import { IntegrationsStoreModule } from './integrations/integrations.store.js';
 import { BannersModule } from './banners/banners.module.js';
 import { ReportsModule } from './reports/reports.module.js';
 import { OrdersModule } from './orders/orders.module.js';
@@ -31,6 +33,7 @@ import { HealthController } from './health/health.controller.js';
     ClockModule,
     AnalyticsCoreModule,
     AuditModule,
+    IntegrationsStoreModule,
     MailModule,
     NotificationsModule,
     AuthModule,
@@ -40,6 +43,7 @@ import { HealthController } from './health/health.controller.js';
     OrdersModule,
     BannersModule,
     BizimhesapModule,
+    IntegrationsModule,
     ReportsModule,
     AccountModule,
     SiteModule,

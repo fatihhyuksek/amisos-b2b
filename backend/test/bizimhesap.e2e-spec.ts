@@ -2,7 +2,7 @@
 import { randomUUID } from 'node:crypto';
 import { Test } from '@nestjs/testing';
 import type { INestApplication } from '@nestjs/common';
-import { eq, inArray } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { hash } from '@node-rs/argon2';
@@ -11,7 +11,7 @@ import { BizimhesapService } from '../src/bizimhesap/bizimhesap.service.js';
 import { BIZIMHESAP_FETCH } from '../src/bizimhesap/client.js';
 import { CLOCK } from '../src/common/clock.js';
 import { DB, type Database } from '../src/database/database.module.js';
-import { adminUsers, auditLog, productGroups, products, sessions, siteSettings } from '../src/database/schema.js';
+import { adminUsers, auditLog, productGroups, products, sessions, integrations } from '../src/database/schema.js';
 import { MAIL_SERVICE } from '../src/mail/mail.service.js';
 
 const PASSWORD = 'Sifre-12345';
@@ -40,7 +40,7 @@ describe('BizimHesap (e2e)', () => {
     return Promise.resolve(new Response(JSON.stringify({ resultCode: 1, errorText: '', data }), { status }));
   };
   const rows = () => db.select().from(products).where(eq(products.groupId, groupId)).orderBy(products.name);
-  const cleanSettings = () => db.delete(siteSettings).where(inArray(siteSettings.key, ['bizimhesap', 'bizimhesap_run']));
+  const cleanSettings = () => db.delete(integrations).where(eq(integrations.key, 'bizimhesap'));
 
   beforeAll(async () => {
     process.env.BIZIMHESAP_TOKEN = TOKEN;

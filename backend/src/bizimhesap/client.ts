@@ -2,6 +2,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Env } from '../config/env.js';
+import { IntegrationsStore } from '../integrations/integrations.store.js';
 import { BizimhesapError, rowsOf, type Raw } from './parse.js';
 
 export const BIZIMHESAP_FETCH = Symbol('BIZIMHESAP_FETCH');
@@ -14,15 +15,20 @@ const TIMEOUT_MS = 45_000;
 export class BizimhesapClient {
   constructor(
     @Inject(ConfigService) private readonly config: ConfigService<Env, true>,
+    @Inject(IntegrationsStore) private readonly store: IntegrationsStore,
     @Inject(BIZIMHESAP_FETCH) private readonly http: typeof fetch,
   ) {}
 
-  get configured(): boolean {
-    return Boolean(this.token);
+  /** Bağlantı açık ve anahtar var mı. */
+  async ready(): Promise<boolean> {
+    return (await this.token()) !== null;
   }
 
-  private get token(): string | undefined {
-    return this.config.get('BIZIMHESAP_TOKEN', { infer: true });
+  /** Panelden girilen anahtar, yoksa ortam değişkeni (K-90). Entegrasyon kapalıysa null. */
+  private async token(): Promise<string | null> {
+    const saved = await this.store.get('bizimhesap');
+    if (!saved.enabled || saved.secretUnreadable) return null;
+    return saved.secret ?? this.config.get('BIZIMHESAP_TOKEN', { infer: true }) ?? null;
   }
 
   products = (): Promise<Raw[]> => this.get('products', 'ürün listesi');
@@ -30,8 +36,8 @@ export class BizimhesapClient {
   inventory = (id: string): Promise<Raw[]> => this.get(`inventory/${encodeURIComponent(id)}`, 'depo stoğu');
 
   private async get(path: string, what: string): Promise<Raw[]> {
-    const token = this.token;
-    if (!token) throw new BizimhesapError('BizimHesap anahtarı (BIZIMHESAP_TOKEN) girilmemiş.');
+    const token = await this.token();
+    if (!token) throw new BizimhesapError('BizimHesap bağlantısı kapalı veya anahtar girilmemiş (Entegrasyonlar sayfası).');
     let status: number;
     let body: string;
     try {
@@ -46,7 +52,7 @@ export class BizimhesapClient {
       throw new BizimhesapError(`BizimHesap'a ulaşılamadı (${what}). Biraz sonra yeniden deneyin.`);
     }
     if (status === 401 || status === 403) {
-      throw new BizimhesapError('BizimHesap anahtarı kabul edilmedi. Render ortamındaki BIZIMHESAP_TOKEN değerini kontrol edin.');
+      throw new BizimhesapError('BizimHesap anahtarı kabul edilmedi. Entegrasyonlar sayfasından yeniden girin.');
     }
     if (status !== 200) throw new BizimhesapError(`BizimHesap ${what} isteğine ${status} yanıtı verdi.`);
     let json: unknown;

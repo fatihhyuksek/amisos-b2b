@@ -72,7 +72,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { to: '/yonetim/urunler', label: 'Ürünler', icon: 'boxes', keywords: 'stok barkod' },
       { to: '/yonetim/urun-gruplari', label: 'Ürün grupları', icon: 'grid', keywords: 'kategori iskonto' },
-      { to: '/yonetim/bizimhesap', label: 'BizimHesap', icon: 'box', keywords: 'stok muhasebe eşitleme entegrasyon' },
+      { to: '/yonetim/bizimhesap', label: 'BizimHesap stok', icon: 'box', keywords: 'stok muhasebe eşitleme entegrasyon' },
       { to: '/yonetim/gorseller', label: 'Görseller', icon: 'image', keywords: 'medya fotoğraf' },
       { to: '/yonetim/bannerlar', label: 'Kampanya görselleri', icon: 'megaphone', keywords: 'banner' },
     ],
@@ -103,6 +103,12 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'Site ayarları',
         icon: 'sliders',
         keywords: 'instagram sosyal medya iletişim duyuru',
+      },
+      {
+        to: '/yonetim/entegrasyonlar',
+        label: 'Entegrasyonlar',
+        icon: 'zap',
+        keywords: 'bizimhesap brevo smtp e-posta api anahtarı bağlantı token',
       },
       {
         to: '/yonetim/bildirimler',
