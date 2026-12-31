@@ -1,6 +1,6 @@
 # Proje İlerlemesi
 
-Son güncelleme: 2026-11-18
+Son güncelleme: 2026-12-31
 
 ## Tamamlananlar
 
@@ -127,6 +127,14 @@ Son güncelleme: 2026-11-18
    - K-85: `/api/admin/analytics/{overview,live,products,searches,dealers}`, `/api/admin/dealers/:id/activity`, dashboard `traffic`. Gün ve iptal-hariç yardımcıları `common/day-sql.ts` (rapor servisiyle ortak).
    - K-86: `isBestSeller`, `sort=popular`, `ids=`, `GET /api/catalog/highlights`. K-87: site `home`/`navigation`/`announcements` (varsayılanlar, eski duyuru taşıma), `GET /api/site/home` çözülmüş `productIds`.
    - KVKK varsayılan metnine ziyaret istatistiği paragrafı. Dev örnek verisi: `npm run db:analitik-ornek`. Testler: `backend/test/analytics.e2e-spec.ts`, birim testleri.
+
+22. Vitrin görünümü yenilendi (branch `claude/vitrin-modern`, referans: tutkuhome.co genel hatları):
+   - Büyük düz başlıklar, sola yaslı raf başlıkları, ürün sayılı yuvarlak kategoriler, kart altında tam genişlik
+     "Sepete ekle" çubuğu, koyu yuvarlak köşeli alt bilgi. Marka renkleri ve sipariş akışı değişmedi.
+
+23. Canlı yayın paketi (ücretsiz: Render + Neon + Brevo; görseller `MEDIA_STORAGE=database` ile veritabanında): `Dockerfile`, `render.yaml`, `deploy/` (migration, ilk Admin, ilk ürün yüklemesi), adımlar
+   `docs/canliya-alma.md`. Gerçek e-posta gönderimi `SmtpMailService` (`SMTP_*`); SMTP yokken canlıda e-posta artık
+   "gönderildi" sayılmaz, Admin → Bildirimler'de hatalı görünür.
 
 ## Sıradaki adım
 

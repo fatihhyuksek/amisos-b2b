@@ -11,6 +11,10 @@ Amisos Züccaciye bayi ön sipariş portalı. Gereksinimler: `docs/requirements/
 | Veritabanı | PostgreSQL 17, Drizzle ORM |
 | Para hesapları | `decimal.js` (kayan nokta hatası olmadan, 2 basamak standart yuvarlama) |
 
+## Canlıya alma
+
+Adımlar: `docs/canliya-alma.md` (Render; `main` dalı güncellenince kendiliğinden yayınlanır).
+
 ## Yerelde çalıştırma
 
 **Windows'ta tek tıkla:** Docker Desktop'ı açın, sonra repo kökündeki `baslat.cmd` dosyasına çift tıklayın.

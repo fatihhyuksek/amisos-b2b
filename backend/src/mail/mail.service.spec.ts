@@ -8,21 +8,19 @@ describe('DevMailService', () => {
 
   it('K-39: token lu bağlantı yalnızca development/test te log a yazılır', async () => {
     const log = vi.spyOn(Logger.prototype, 'log').mockImplementation(() => {});
-    const warn = vi
-      .spyOn(Logger.prototype, 'warn')
-      .mockImplementation(() => {});
     await new DevMailService(configFor('development')).sendPasswordReset(
       'a@b.co',
       'http://x/#/t?token=gizli',
     );
     expect(log).toHaveBeenCalledWith(expect.stringContaining('token=gizli'));
     log.mockClear();
-    await new DevMailService(configFor('production')).sendPasswordReset(
-      'a@b.co',
-      'http://x/#/t?token=gizli',
-    );
+    // SMTP yokken production'da "gönderildi" sayılmaz; hata token içermez.
+    const error = await new DevMailService(configFor('production'))
+      .sendPasswordReset('a@b.co', 'http://x/#/t?token=gizli')
+      .then(() => null, (e: unknown) => e as Error);
+    expect(error?.message).toContain('SMTP_HOST');
+    expect(error?.message).not.toContain('gizli');
     expect(log).not.toHaveBeenCalled();
-    expect(JSON.stringify(warn.mock.calls)).not.toContain('gizli');
   });
 });
 

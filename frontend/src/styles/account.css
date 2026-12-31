@@ -327,7 +327,7 @@
 }
 
 .ui-pageedit__preview > h2 {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
 }
 
 .ui-datefield {

@@ -1,7 +1,7 @@
 // Görsel kütüphanesi. K-61, K-62; API: docs/api/katalog-api.md.
 // Dosya yolu yalnızca veritabanının ürettiği uuid'den türetilir (path traversal yok).
 import { randomUUID } from 'node:crypto';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import {
   BadRequestException,
@@ -18,7 +18,7 @@ import { escapeLike } from '../common/like.js';
 import { isForeignKeyViolation } from '../common/pg-errors.js';
 import type { Env } from '../config/env.js';
 import { DB, type Database } from '../database/database.module.js';
-import { media } from '../database/schema.js';
+import { media, mediaFiles } from '../database/schema.js';
 import { InvalidImageError, processImage } from './image-processing.js';
 import type { MediaListQuery } from './media.schemas.js';
 import { mediaThumbUrl, mediaUrl } from './media.urls.js';
@@ -54,6 +54,7 @@ export function fixFilename(raw: string): string {
 @Injectable()
 export class MediaService {
   private readonly root: string;
+  private readonly inDatabase: boolean;
   private readonly logger = new Logger(MediaService.name);
 
   constructor(
@@ -62,6 +63,7 @@ export class MediaService {
     @Inject(ConfigService) config: ConfigService<Env, true>,
   ) {
     this.root = path.resolve(config.get('MEDIA_DIR', { infer: true }));
+    this.inDatabase = config.get('MEDIA_STORAGE', { infer: true }) === 'database';
   }
 
   /** Yalnızca uuid biçimli kimlikten yol üretilir; aksi halde null. */
@@ -119,6 +121,9 @@ export class MediaService {
             uploadedBy: adminId,
           })
           .returning();
+        if (this.inDatabase) {
+          await tx.insert(mediaFiles).values({ mediaId: id, thumb: processed.thumb, large: processed.large });
+        }
         await this.audit.record(
           {
             actorType: 'admin',
@@ -206,8 +211,29 @@ export class MediaService {
     try {
       return await readFile(path.join(dir, `${variant}.webp`));
     } catch {
-      throw new NotFoundException('Görsel bulunamadı.');
+      const data = this.inDatabase ? await this.restore(id, dir, variant) : null;
+      if (!data) throw new NotFoundException('Görsel bulunamadı.');
+      return data;
     }
+  }
+
+  /** Disk önbelleği boşsa (yeniden başlatma) içeriği veritabanından okur ve önbelleğe yazar. */
+  private async restore(id: string, dir: string, variant: 'thumb' | 'large'): Promise<Buffer | null> {
+    const [row] = await this.db
+      .select({ data: mediaFiles[variant] })
+      .from(mediaFiles)
+      .where(eq(mediaFiles.mediaId, id));
+    if (!row) return null;
+    try {
+      // Geçici dosya + rename: eşzamanlı istek yarım dosya okumaz.
+      const temp = path.join(dir, `${variant}.${randomUUID()}.tmp`);
+      await mkdir(dir, { recursive: true });
+      await writeFile(temp, row.data);
+      await rename(temp, path.join(dir, `${variant}.webp`));
+    } catch (error) {
+      this.logger.warn(`Görsel önbelleğe yazılamadı: ${error instanceof Error ? error.message : String(error)}`);
+    }
+    return row.data;
   }
 
   private toDto(row: typeof media.$inferSelect, usedBy: number): MediaDto {

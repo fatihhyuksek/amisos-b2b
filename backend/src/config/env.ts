@@ -9,6 +9,11 @@ export interface Env {
   EXPORT_MAX_ORDERS: number;
   /** Gönderen adres (K-56). */
   MAIL_FROM: string;
+  /** SMTP sunucusu; boşsa e-posta gönderilmez (development: log'a yazılır, production: bildirim hatalı görünür). */
+  SMTP_HOST?: string;
+  SMTP_PORT: number;
+  SMTP_USER?: string;
+  SMTP_PASS?: string;
   /** Giriş ve şifre sıfırlama uçlarında IP başına dakikadaki istek sınırı (GR-BAYI-007). */
   AUTH_RATE_LIMIT_PER_MINUTE: number;
   /** K-84: olay toplama ucunda IP başına dakikadaki istek sınırı (varsayılan 120). */
@@ -21,6 +26,8 @@ export interface Env {
   TRUST_PROXY: boolean | number | string;
   /** Görsel kütüphanesi dizini (K-61, K-62). Göreli yol, backend çalışma dizinine göredir. */
   MEDIA_DIR: string;
+  /** `disk`: yalnızca MEDIA_DIR. `database`: içerik veritabanında kalıcıdır, MEDIA_DIR önbellek olur (kalıcı diski olmayan barındırma). */
+  MEDIA_STORAGE: 'disk' | 'database';
   /** K-82: verilirse backend vitrini (derlenmiş frontend) sunar ve sayfaya özel meta enjekte eder (canlıda `frontend/dist`). */
   SERVE_FRONTEND_DIR?: string;
 }
@@ -91,7 +98,24 @@ export function validateEnv(raw: Record<string, unknown>): Env {
     throw new Error(`Geçersiz EVENTS_RATE_LIMIT_PER_MINUTE: ${String(raw.EVENTS_RATE_LIMIT_PER_MINUTE)}`);
   }
 
+  const text = (value: unknown): string | undefined =>
+    typeof value === 'string' && value.trim() ? value.trim() : undefined;
+  const smtpPort = Number(text(raw.SMTP_PORT) ?? 587);
+  if (!Number.isInteger(smtpPort) || smtpPort <= 0) {
+    throw new Error(`Geçersiz SMTP_PORT: ${String(raw.SMTP_PORT)}`);
+  }
+
+  const mediaStorage = text(raw.MEDIA_STORAGE) ?? 'disk';
+  if (mediaStorage !== 'disk' && mediaStorage !== 'database') {
+    throw new Error(`Geçersiz MEDIA_STORAGE: ${mediaStorage} (disk veya database olmalı)`);
+  }
+
   return {
+    MEDIA_STORAGE: mediaStorage,
+    SMTP_HOST: text(raw.SMTP_HOST),
+    SMTP_PORT: smtpPort,
+    SMTP_USER: text(raw.SMTP_USER),
+    SMTP_PASS: text(raw.SMTP_PASS),
     NODE_ENV: nodeEnv,
     EVENTS_RATE_LIMIT_PER_MINUTE: eventsLimit,
     EXPORT_MAX_ORDERS: exportMax,

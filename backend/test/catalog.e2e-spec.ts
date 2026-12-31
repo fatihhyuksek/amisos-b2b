@@ -1,7 +1,9 @@
 // Katalog, görsel kütüphanesi, Excel içe aktarma, grup iskontoları ve bayi kataloğu (e2e).
 // API: docs/api/katalog-api.md. Gereksinimler: GR-URN-001…003, GR-FIY-001…003, K-10 – K-18, K-30 – K-32, K-40, K-59 – K-62.
 import { randomUUID } from 'node:crypto';
-import { rm } from 'node:fs/promises';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { Test } from '@nestjs/testing';
 import type { INestApplication } from '@nestjs/common';
 import { and, eq, inArray, like, or } from 'drizzle-orm';
@@ -27,6 +29,7 @@ import {
 import { AuditService } from '../src/audit/audit.service.js';
 import { companyTitleKey } from '../src/dealers/company-title.js';
 import { MAIL_SERVICE } from '../src/mail/mail.service.js';
+import { MediaService } from '../src/media/media.service.js';
 
 const PASSWORD = 'Sifre-12345';
 const run = randomUUID().slice(0, 8);
@@ -463,6 +466,20 @@ describe('Katalog (e2e)', () => {
       await request(server()).get(`/api/media/${randomUUID()}/large.webp`).expect(404);
       await request(server()).get('/api/media/not-a-uuid/large.webp').expect(404);
       await request(server()).get('/api/media/..%2f..%2fetc/large.webp').expect(404);
+    });
+
+    it('MEDIA_STORAGE=database: disk silinse de görsel veritabanından gelir; silinen görsel gelmez', async () => {
+      const dir = await mkdtemp(path.join(tmpdir(), 'amisos-medya-'));
+      const config = { get: (k: string) => (k === 'MEDIA_DIR' ? dir : 'database') } as never;
+      const service = new MediaService(db, app.get(AuditService), config);
+      const { items } = await service.upload([{ originalname: 'kalici.png', buffer: await png() }], adminIds[0]);
+      const before = await service.readVariant(items[0].id, 'large');
+      await rm(dir, { recursive: true, force: true });
+      expect((await service.readVariant(items[0].id, 'large')).equals(before)).toBe(true);
+      expect((await service.readVariant(items[0].id, 'thumb')).length).toBeGreaterThan(0);
+      await service.remove(items[0].id, adminIds[0]);
+      await expect(service.readVariant(items[0].id, 'large')).rejects.toThrow('bulunamadı');
+      await rm(dir, { recursive: true, force: true });
     });
 
     it('K-62: EXIF yönlendirmesi uygulanır ve metadata atılır', async () => {

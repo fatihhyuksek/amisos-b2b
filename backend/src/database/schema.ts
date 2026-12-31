@@ -7,6 +7,7 @@ import {
   date,
   boolean,
   check,
+  customType,
   index,
   integer,
   jsonb,
@@ -19,6 +20,8 @@ import {
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
+
+const bytea = customType<{ data: Buffer }>({ dataType: () => 'bytea' });
 
 const createdAt = () => timestamp({ withTimezone: true }).notNull().defaultNow();
 const updatedAt = () =>
@@ -290,6 +293,18 @@ export const media = pgTable(
     index('media_created_at_idx').on(t.createdAt),
   ],
 );
+
+/**
+ * Görsel içerikleri; yalnızca MEDIA_STORAGE=database iken yazılır (kalıcı diski olmayan barındırma).
+ * Ayrı tablo: `media` listelerken içerik okunmaz.
+ */
+export const mediaFiles = pgTable('media_files', {
+  mediaId: uuid()
+    .primaryKey()
+    .references(() => media.id, { onDelete: 'cascade' }),
+  thumb: bytea().notNull(),
+  large: bytea().notNull(),
+});
 
 /** Ürünler portalda yönetilir (K-14). Barkod zorunlu ve tekil (K-16, K-30). */
 export const products = pgTable(
