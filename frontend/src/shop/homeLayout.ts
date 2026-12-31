@@ -66,8 +66,7 @@ export const MAX_SECTIONS = 20
 export const DEFAULT_SECTIONS: HomeSection[] = [
   { id: 'hero', type: 'hero', enabled: true, config: {} },
   { id: 'categoryStrip', type: 'categoryStrip', enabled: true, config: {} },
-  { id: 'campaignStrip', type: 'campaignStrip', enabled: true, config: { audience: 'all' } },
-  { id: 'collections', type: 'collections', enabled: true, config: { groupIds: [] } },
+  { id: 'howItWorks', type: 'howItWorks', enabled: true, config: { audience: 'guest' } },
   {
     id: 'shelf-new',
     type: 'productShelf',
@@ -75,15 +74,16 @@ export const DEFAULT_SECTIONS: HomeSection[] = [
     title: 'Yeni ürünler',
     config: { source: 'new', limit: 5, layout: 'grid' },
   },
-  { id: 'iconTiles', type: 'iconTiles', enabled: true, config: {} },
+  { id: 'campaignStrip', type: 'campaignStrip', enabled: true, config: { audience: 'all' } },
   {
     id: 'promo-featured',
     type: 'promoPanel',
     enabled: true,
     config: { source: 'featured', limit: 8, panelTitle: 'Öne çıkan ürünler' },
   },
-  { id: 'howItWorks', type: 'howItWorks', enabled: true, config: { audience: 'guest' } },
-  { id: 'trustStrip', type: 'trustStrip', enabled: true, config: {} },
+  { id: 'collections', type: 'collections', enabled: true, config: { groupIds: [] } },
+  { id: 'iconTiles', type: 'iconTiles', enabled: false, config: {} },
+  { id: 'trustStrip', type: 'trustStrip', enabled: false, config: {} },
 ]
 
 let cache: { at: number; sections: HomeSection[] | null } | null = null

@@ -110,8 +110,8 @@ export function BannerListPage() {
       }
     >
       <p className="muted">
-        Ana sayfadaki kampanya alanında bayilere gösterilir. Önerilen görsel 1200 × 400 piksel (3:1). Sıra,
-        ana sayfadaki sıradır.
+        Ana sayfadaki büyük vitrinde gösterilir. Önerilen görsel dikey, 900 × 1200 piksel (3:4) ve yazısız.
+        Sıra, ana sayfadaki sıradır.
       </p>
       <div role="status" aria-live="polite">
         {notice && <Alert tone="info">{notice}</Alert>}

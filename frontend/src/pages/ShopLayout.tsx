@@ -1,4 +1,4 @@
-// Bayi mağaza kabuğu: duyuru şeridi, başlık (logo, arama, Siparişlerim / Hesabım / Sepetim),
+// Bayi mağaza kabuğu: başlık (logo, arama, hesap, sepet), kayan duyuru şeridi,
 // kategori menüsü, mobil çekmece ve alt bilgi. GR-BAYI-007 (Çıkış), GR-URN-003 (arama, gruplar), K-11.
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import type { CatalogGroup, NavigationItem } from '../api'
@@ -15,8 +15,10 @@ import { useShopMode, type ShopMode } from '../shop/mode'
 import { loginHref } from '../shop/returnTo'
 import { useSite } from '../shop/site'
 import { useCatalogGroups } from '../shop/useCatalogGroups'
+import { Marquee } from '../shop/Marquee'
 import { useMediaQuery } from '../shop/useMediaQuery'
 import { Button } from '../ui/components'
+import { artKind } from '../ui/art'
 import { GroupThumb } from '../ui/catalog'
 import { Icon, type IconName } from '../ui/Icon'
 
@@ -26,142 +28,6 @@ function useLogout() {
     await logout()
     replace('/')
   }
-}
-
-// ---------- Üst şerit (GR-URN-003, K-11, K-73): solda iletişim, ortada dönen duyuru, sağda kısa bağlantılar ----------
-const ROTATE_MS = 5000
-
-function TopStrip({ mode }: { mode: ShopMode }) {
-  const site = useSite()
-  const c = site.contact
-  const wa = whatsappLink(c)
-  const social = socialLinks(site.social)
-  // K-87: duyurular listesi (≤5, bağlantılı olabilir); yoksa eski tek duyuru alanı.
-  const managed = site.announcements?.items?.filter((a) => a.text.trim()) ?? null
-  const lead: { text: string; link?: string }[] =
-    managed !== null ? managed : site.announcement ? [{ text: site.announcement }] : []
-  const messages: { text: string; link?: string }[] = [
-    ...lead,
-    { text: 'Fiyatlar KDV hariçtir' },
-    { text: `Sipariş ve destek: ${c.phone}` },
-  ]
-  const [index, setIndex] = useState(0)
-  const [paused, setPaused] = useState(false)
-  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
-  const count = messages.length
-  const current = index % count
-
-  // Otomatik geçiş: fare/odak üstündeyken ve "hareketi azalt" tercihinde durur; oklarla elle de gezilir.
-  useEffect(() => {
-    if (paused || reduced || count < 2) return
-    const t = window.setInterval(() => setIndex((i) => i + 1), ROTATE_MS)
-    return () => window.clearInterval(t)
-  }, [paused, reduced, count])
-
-  return (
-    <div className="ui-strip">
-      <div className="ui-shop__container ui-strip__row">
-        <ul className="ui-strip__contact" aria-label="İletişim">
-          <li>
-            <a href={phoneHref(c)} aria-label={`Telefon: ${c.phone}`} title={c.phone}>
-              <Icon name="phone" />
-            </a>
-          </li>
-          {wa && (
-            <li>
-              <a
-                href={wa}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="WhatsApp (yeni sekmede açılır)"
-                title="WhatsApp"
-              >
-                <Icon name="whatsapp" />
-              </a>
-            </li>
-          )}
-          <li>
-            <a href={`mailto:${c.email}`} aria-label={`E-posta: ${c.email}`} title={c.email}>
-              <Icon name="mail" />
-            </a>
-          </li>
-          {social.map((x) => (
-            <li key={x.key}>
-              <a
-                href={x.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${x.label} (yeni sekmede açılır)`}
-                title={x.label}
-              >
-                <Icon name={x.icon} />
-              </a>
-            </li>
-          ))}
-        </ul>
-        <div
-          className="ui-strip__rotator"
-          role="group"
-          aria-roledescription="carousel"
-          aria-label="Duyurular"
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
-          onFocus={() => setPaused(true)}
-          onBlur={() => setPaused(false)}
-        >
-          {count > 1 && (
-            <button
-              type="button"
-              className="ui-strip__arrow"
-              aria-label="Önceki duyuru"
-              onClick={() => setIndex(current - 1 + count)}
-            >
-              <Icon name="chevronLeft" />
-            </button>
-          )}
-          <p className="ui-strip__msg" aria-live={paused ? 'polite' : 'off'}>
-            {messages[current].link && /^\/(?!\/)/.test(messages[current].link as string) ? (
-              <Link to={messages[current].link as string}>{messages[current].text}</Link>
-            ) : messages[current].link && /^https:\/\/\S+$/.test(messages[current].link as string) ? (
-              <a href={messages[current].link} target="_blank" rel="noopener noreferrer">
-                {messages[current].text}
-                <span className="visually-hidden"> (yeni sekmede açılır)</span>
-              </a>
-            ) : (
-              messages[current].text
-            )}
-          </p>
-          {count > 1 && (
-            <button
-              type="button"
-              className="ui-strip__arrow"
-              aria-label="Sonraki duyuru"
-              onClick={() => setIndex(current + 1)}
-            >
-              <Icon name="chevronRight" />
-            </button>
-          )}
-        </div>
-        <ul className="ui-strip__links" aria-label="Kısa bağlantılar">
-          <li>
-            <Link to="/sss">SSS</Link>
-          </li>
-          <li>
-            <Link to="/iletisim">İletişim</Link>
-          </li>
-          <li>
-            {mode === 'guest' ? (
-              <Link to="/basvuru">Bayi ol</Link>
-            ) : mode === 'dealer' ? (
-              <Link to="/siparislerim">Siparişlerim</Link>
-            ) : (
-              <Link to="/yonetim">Yönetim paneli</Link>
-            )}
-          </li>
-        </ul>
-      </div>
-    </div>
-  )
 }
 
 /** Admin vitrini gezerken fiyatlar gizlidir (K-66); panele dönüş her zaman görünür. */
@@ -200,7 +66,9 @@ function SearchForm({ initial, idSuffix }: { initial: string; idSuffix: string }
       <label htmlFor={inputId} className="visually-hidden">
         Ürün ara
       </label>
-      <Icon name="search" />
+      <button type="submit" className="ui-pillsearch__submit" aria-label="Ara">
+        <Icon name="search" />
+      </button>
       <input
         id={inputId}
         type="search"
@@ -210,9 +78,6 @@ function SearchForm({ initial, idSuffix }: { initial: string; idSuffix: string }
         value={value}
         onChange={(e) => setValue(e.target.value)}
       />
-      <button type="submit" className="ui-pillsearch__submit">
-        Ara
-      </button>
     </form>
   )
 }
@@ -311,7 +176,6 @@ function CartLink({ guest }: { guest?: boolean }) {
           </span>
         )}
       </span>
-      <span className="ui-headlink__label">Sepetim</span>
     </Link>
   )
 }
@@ -403,7 +267,7 @@ function AllCategories({
                   className="ui-mega__item"
                   aria-current={activeId === g.id ? 'page' : undefined}
                 >
-                  <GroupThumb src={g.thumbUrl} />
+                  <GroupThumb src={g.thumbUrl} art={artKind(g.name)} />
                   <span className="ui-mega__name">{g.name}</span>
                   <span className="ui-mega__count num">{g.productCount} ürün</span>
                 </Link>
@@ -462,9 +326,11 @@ function navEntries(groups: CatalogGroup[], items: NavigationItem[] | undefined)
 function CategoryNav({ groups, activeId }: { groups: CatalogGroup[]; activeId: string | null }) {
   const innerRef = useRef<HTMLDivElement>(null)
   const allRef = useRef<HTMLDivElement>(null)
+  const leadRef = useRef<HTMLUListElement>(null)
   const tailRef = useRef<HTMLUListElement>(null)
   const measureRef = useRef<HTMLUListElement>(null)
   const site = useSite()
+  const { path } = useRoute()
   const { list, tail } = navEntries(groups, site.navigation?.items)
   const [fit, setFit] = useState(list.length)
   const sig = list.map((e) => e.key + e.label).join('|')
@@ -479,12 +345,10 @@ function CategoryNav({ groups, activeId }: { groups: CatalogGroup[]; activeId: s
     const calc = () => {
       const cs = getComputedStyle(box)
       const avail = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
-      const gap = 24 // öğeler arası en az boşluk
-      const tailW = (Array.from(tailEl.children) as HTMLElement[]).reduce(
-        (sum, li) => sum + li.offsetWidth + gap,
-        0,
-      )
-      let used = all.offsetWidth + tailW
+      const gap = 32 // öğeler arası boşluk (vitrin.css .ui-catnav__inner ile aynı)
+      const width = (ul: HTMLElement | null) =>
+        (Array.from(ul?.children ?? []) as HTMLElement[]).reduce((sum, li) => sum + li.offsetWidth + gap, 0)
+      let used = all.offsetWidth + width(tailEl) + width(leadRef.current)
       let n = 0
       for (const li of Array.from(measure.children) as HTMLElement[]) {
         const w = li.offsetWidth + gap
@@ -503,6 +367,22 @@ function CategoryNav({ groups, activeId }: { groups: CatalogGroup[]; activeId: s
   return (
     <nav className="ui-catnav" aria-label="Kategoriler">
       <div className="ui-catnav__inner" ref={innerRef}>
+        <ul className="ui-catnav__lead" ref={leadRef}>
+          <li>
+            <Link to="/" className="ui-catnav__link" aria-current={path === '/' ? 'page' : undefined}>
+              Ana sayfa
+            </Link>
+          </li>
+          <li>
+            <Link
+              to="/katalog"
+              className="ui-catnav__link"
+              aria-current={activeId === '' ? 'page' : undefined}
+            >
+              Tüm ürünler
+            </Link>
+          </li>
+        </ul>
         <AllCategories groups={groups} activeId={activeId} rootRef={allRef} />
         <ul className="ui-catnav__list">
           {list.slice(0, fit).map((e) => (
@@ -698,7 +578,7 @@ const TRUST: { icon: IconName; title: string; text: string }[] = [
   { icon: 'headset', title: 'Hızlı destek', text: 'Telefon ve WhatsApp ile yanınızdayız' },
 ]
 
-/** Güven şeridi (KDV hariç fiyat, koli bazlı sipariş…): alt bilgide ya da ana sayfa bölümü olarak. */
+/** Güven şeridi (KDV hariç fiyat, koli bazlı sipariş…): ana sayfa bölümü. */
 export function TrustStrip() {
   return (
     <ul className="ui-trust">
@@ -738,7 +618,7 @@ function FooterColumn({ id, title, children }: { id: string; title: string; chil
   )
 }
 
-function Footer({ mode, trust }: { mode: ShopMode; trust: boolean }) {
+function Footer({ mode }: { mode: ShopMode }) {
   const site = useSite()
   const groups = useCatalogGroups()
   const c = site.contact
@@ -759,123 +639,92 @@ function Footer({ mode, trust }: { mode: ShopMode; trust: boolean }) {
   )
   return (
     <footer className="ui-footer">
-      {trust && (
-        <div className="ui-shop__container">
-          <TrustStrip />
-        </div>
-      )}
       <div className="ui-footer__main">
-        <div className="ui-shop__container ui-footer__cols">
-          <FooterColumn id="f-kurumsal" title="Kurumsal">
-            <ul>
-              {corporate.map((p) => li(`/${p.slug}`, p.title))}
-              {li('/iletisim', 'İletişim')}
-            </ul>
-          </FooterColumn>
-          {popular.length > 0 && (
-            <FooterColumn id="f-populer" title="Popüler kategoriler">
-              <ul>{popular.map((g) => li(catalogHref({ grup: g.id, slug: g.slug }), g.name))}</ul>
-            </FooterColumn>
-          )}
-          <FooterColumn id="f-yasal" title="Yasal">
-            <ul>{legal.map((p) => li(`/${p.slug}`, p.title))}</ul>
-          </FooterColumn>
-          <FooterColumn id="f-portal" title="Keşfet">
-            <ul>
-              {li('/katalog', 'Ürün kataloğu')}
-              {li(FEATURED_HREF, 'Öne çıkanlar')}
-              {li(NEW_HREF, 'Yeni ürünler')}
-              {mode === 'guest' && (
-                <>
-                  {li(loginHref(), 'Bayi girişi')}
-                  {li('/basvuru', 'Bayi ol')}
-                </>
-              )}
-              {mode === 'dealer' && (
-                <>
-                  {li('/hizli-siparis', 'Hızlı sipariş')}
-                  {li('/siparislerim', 'Siparişlerim')}
-                  {li('/favorilerim', 'Favorilerim')}
-                  {li('/hesabim', 'Hesabım')}
-                </>
-              )}
-              {mode === 'admin' && li('/yonetim', 'Yönetim paneli')}
-            </ul>
-          </FooterColumn>
-          <section aria-labelledby="f-iletisim" className="ui-footer__col ui-footer__address">
-            <h2 id="f-iletisim">Adres bilgileri</h2>
-            <ul className="ui-footer__contact">
-              <li>
-                <Icon name="pin" />
-                <span>
-                  {c.address}
-                  {c.city ? `, ${c.city}` : ''}
-                </span>
-              </li>
-              <li>
-                <Icon name="mail" />
-                <a href={`mailto:${c.email}`} className="ui-footer__link">
-                  {c.email}
-                </a>
-              </li>
-            </ul>
-          </section>
-        </div>
-        <div className="ui-shop__container ui-footer__contactrow">
-          <BrandLogo size="lg" />
-          <ul className="ui-footer__boxes">
-            <li>
-              <a href={phoneHref(c)} className="ui-footer__box">
-                <Icon name="phone" />
-                <span>
-                  <span className="muted">Müşteri hattı</span>
-                  <strong className="num">{c.phone}</strong>
-                </span>
+        <div className="ui-shop__container ui-footer__top">
+          <section className="ui-footer__lead" aria-labelledby="f-lead">
+            <h2 id="f-lead">
+              Mağazanızın
+              <br />
+              toptan adresi.
+            </h2>
+            <p>{mode === 'guest' ? 'Bayimiz olun, size özel fiyatları görün.' : 'Sorunuz mu var? Bize yazın.'}</p>
+            <div className="ui-footer__cta">
+              <a href={phoneHref(c)} className="ui-footer__phone num" aria-label={`Telefon: ${c.phone}`}>
+                {c.phone}
               </a>
-            </li>
-            {wa && (
-              <li>
-                <a href={wa} className="ui-footer__box" target="_blank" rel="noopener noreferrer">
-                  <Icon name="whatsapp" />
-                  <span>
-                    <span className="muted">WhatsApp destek</span>
-                    <strong>
-                      Bize yazın<span className="visually-hidden"> (yeni sekmede açılır)</span>
-                    </strong>
-                  </span>
-                </a>
-              </li>
-            )}
-          </ul>
-          {social.length > 0 && (
-            <ul className="ui-footer__social" aria-label="Sosyal medya">
-              {social.map((x) => (
-                <li key={x.key}>
-                  <a
-                    href={x.href}
-                    className="ui-footer__socialLink"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${x.label} (yeni sekmede açılır)`}
-                    title={x.label}
-                  >
-                    <Icon name={x.icon} />
+              {mode === 'guest' ? (
+                <Link to="/basvuru" className="ui-footer__btn">
+                  Bayi ol
+                  <Icon name="arrowRight" />
+                </Link>
+              ) : (
+                wa && (
+                  <a href={wa} className="ui-footer__btn" target="_blank" rel="noopener noreferrer">
+                    WhatsApp
+                    <Icon name="arrowRight" />
+                    <span className="visually-hidden"> (yeni sekmede açılır)</span>
                   </a>
-                </li>
-              ))}
-            </ul>
-          )}
+                )
+              )}
+            </div>
+            {social.length > 0 && (
+              <ul className="ui-footer__social">
+                {social.map((x) => (
+                  <li key={x.key}>
+                    <a href={x.href} className="ui-footer__link" target="_blank" rel="noopener noreferrer">
+                      <Icon name={x.icon} />
+                      {x.label}
+                      <span className="visually-hidden"> (yeni sekmede açılır)</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+          <div className="ui-footer__cols">
+            <FooterColumn id="f-portal" title="Alışveriş">
+              <ul>
+                {li('/katalog', 'Tüm ürünler')}
+                {popular.map((g) => li(catalogHref({ grup: g.id, slug: g.slug }), g.name))}
+                {mode === 'dealer' && (
+                  <>
+                    {li('/hizli-siparis', 'Hızlı sipariş')}
+                    {li('/siparislerim', 'Siparişlerim')}
+                  </>
+                )}
+                {mode === 'admin' && li('/yonetim', 'Yönetim paneli')}
+              </ul>
+            </FooterColumn>
+            <FooterColumn id="f-kurumsal" title="Kurumsal">
+              <ul>
+                {corporate.map((p) => li(`/${p.slug}`, p.title))}
+                {li('/iletisim', 'İletişim')}
+                {mode === 'guest' && li(loginHref(), 'Bayi girişi')}
+              </ul>
+            </FooterColumn>
+            <FooterColumn id="f-yasal" title="Sözleşmeler">
+              <ul>{legal.map((p) => li(`/${p.slug}`, p.title))}</ul>
+            </FooterColumn>
+            <section aria-labelledby="f-iletisim" className="ui-footer__col ui-footer__address">
+              <h2 id="f-iletisim">İletişim</h2>
+              <p>
+                {c.address}
+                {c.city ? `, ${c.city}` : ''}
+              </p>
+              <a href={`mailto:${c.email}`} className="ui-footer__link">
+                {c.email}
+              </a>
+              {c.workingHours && <p>{c.workingHours}</p>}
+            </section>
+          </div>
         </div>
-        {c.workingHours && (
-          <p className="ui-footer__hours">
-            <Icon name="clock" />
-            {c.workingHours}
-          </p>
-        )}
-      </div>
-      <div className="ui-footer__bottom">
-        <div className="ui-shop__container">
-          <span>© {YEAR} Amisos Züccaciye</span>
+        <svg className="ui-footer__word" viewBox="0 0 1000 150" aria-hidden="true" focusable="false">
+          <text x="500" y="142" textAnchor="middle" textLength="990" lengthAdjust="spacingAndGlyphs">
+            AMİSOS B2B
+          </text>
+        </svg>
+        <div className="ui-shop__container ui-footer__bottom">
+          <span>© {YEAR} Amisos Züccaciye. Tüm hakları saklıdır.</span>
           <span>Fiyatlar KDV hariçtir · Stok yalnızca Var / Yok olarak gösterilir</span>
         </div>
       </div>
@@ -886,11 +735,11 @@ function Footer({ mode, trust }: { mode: ShopMode; trust: boolean }) {
 // ---------- Kabuk ----------
 export function ShopLayout({
   children,
-  footerTrust = true,
+  marquee = true,
 }: {
   children: ReactNode
-  /** Ana sayfada güven şeridi yönetilebilir bölümdür; alt bilgide tekrarlanmaz. */
-  footerTrust?: boolean
+  /** Ana sayfa kayan şeridi bölümlerin arasında kendisi çizer. */
+  marquee?: boolean
 }) {
   const { state } = useAuth()
   const mode = useShopMode()
@@ -919,7 +768,6 @@ export function ShopLayout({
         İçeriğe geç
       </button>
       {mode === 'admin' && <AdminBar />}
-      <TopStrip mode={mode} />
       <header className="ui-shophead">
         <div className="ui-shop__container ui-shophead__row">
           <button
@@ -945,14 +793,13 @@ export function ShopLayout({
                 <span className="ui-headlink__label">Hızlı sipariş</span>
               </Link>
             )}
-            {mode !== 'admin' && (
+            {mode === 'dealer' && (
               <Link
-                to={mode === 'guest' ? loginHref('/favorilerim') : '/favorilerim'}
+                to="/favorilerim"
                 className="ui-headlink ui-headlink--fav"
                 aria-label="Favorilerim"
               >
                 <Icon name="heart" />
-                <span className="ui-headlink__label">Favorilerim</span>
               </Link>
             )}
             {mode === 'guest' && (
@@ -984,7 +831,8 @@ export function ShopLayout({
       <main id="icerik" tabIndex={-1} className="ui-shop__main">
         <div className="ui-shop__container ui-shop__content">{children}</div>
       </main>
-      <Footer mode={mode} trust={footerTrust} />
+      {marquee && <Marquee />}
+      <Footer mode={mode} />
       {wa && (
         <a
           href={wa}
@@ -995,6 +843,7 @@ export function ShopLayout({
           title="WhatsApp ile yazın"
         >
           <Icon name="whatsapp" />
+          <span>Canlı destek</span>
         </a>
       )}
       <CartToast />

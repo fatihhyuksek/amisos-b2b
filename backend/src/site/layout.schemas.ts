@@ -179,23 +179,23 @@ export const announcementsSchema = z.object({
 });
 export type AnnouncementsSettings = z.infer<typeof announcementsSchema>;
 
-/** Mevcut ana sayfa sırası + "En çok satanlar" rafı (K-87). */
+/** Varsayılan ana sayfa sırası (K-88). Kapalı bölümler panelden açılabilir. */
 export const DEFAULT_HOME: HomeSettings = homeSchema.parse({
   sections: [
     { id: 'hero', type: 'hero', enabled: true, config: {} },
     { id: 'categoryStrip', type: 'categoryStrip', enabled: true, config: {} },
-    { id: 'campaignStrip', type: 'campaignStrip', enabled: true, config: { audience: 'all' } },
-    { id: 'collections', type: 'collections', enabled: true, config: { groupIds: [] } },
-    { id: 'shelf-new', type: 'productShelf', enabled: true, title: 'Yeni ürünler', config: { source: 'new', limit: 5, layout: 'grid' } },
+    { id: 'howItWorks', type: 'howItWorks', enabled: true, config: { audience: 'guest' } },
     { id: 'shelf-best', type: 'productShelf', enabled: true, title: 'En çok satanlar', config: { source: 'bestSellers', limit: 5, layout: 'grid' } },
-    { id: 'iconTiles', type: 'iconTiles', enabled: true, config: {} },
+    { id: 'campaignStrip', type: 'campaignStrip', enabled: true, config: { audience: 'all' } },
+    { id: 'shelf-new', type: 'productShelf', enabled: true, title: 'Yeni ürünler', config: { source: 'new', limit: 5, layout: 'grid' } },
     {
       id: 'promo-featured',
       type: 'promoPanel',
       enabled: true,
       config: { source: 'featured', limit: 8, panelTitle: 'Öne çıkan ürünler' },
     },
-    { id: 'howItWorks', type: 'howItWorks', enabled: true, config: { audience: 'guest' } },
-    { id: 'trustStrip', type: 'trustStrip', enabled: true, config: {} },
+    { id: 'collections', type: 'collections', enabled: true, config: { groupIds: [] } },
+    { id: 'iconTiles', type: 'iconTiles', enabled: false, config: {} },
+    { id: 'trustStrip', type: 'trustStrip', enabled: false, config: {} },
   ],
 });

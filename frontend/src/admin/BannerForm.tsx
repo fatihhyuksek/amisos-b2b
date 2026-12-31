@@ -230,9 +230,9 @@ export function BannerForm({
         <div className="ui-bannerform__media">
           <div className="ui-bannerform__preview">
             {media ? (
-              <ProductImage src={media.url} alt={media.name} ratio="3 / 1" fit="cover" />
+              <ProductImage src={media.url} alt={media.name} ratio="3 / 4" fit="cover" />
             ) : (
-              <ProductImage alt="" ratio="3 / 1" />
+              <ProductImage alt="" ratio="3 / 4" />
             )}
           </div>
           <div className="ui-stack">
@@ -245,8 +245,8 @@ export function BannerForm({
               {media ? 'Görseli değiştir' : 'Kütüphaneden görsel seç'}
             </Button>
             <p className="ui-help">
-              Önerilen boyut: 1200 × 400 piksel (3:1). Önemli içeriği görselin ortasına koyun; küçük
-              ekranlarda kenarlar kırpılır.
+              Önerilen: dikey fotoğraf, 900 × 1200 piksel (3:4), üzerinde yazı olmadan. Başlık ve alt metin
+              görselin yanında ayrıca gösterilir; kenarlar ekrana göre kırpılabilir.
             </p>
             {errors.mediaId && <span className="ui-error">{errors.mediaId}</span>}
           </div>
@@ -256,7 +256,7 @@ export function BannerForm({
       <Field
         label="Başlık"
         htmlFor="bn-title"
-        help="Görselin alternatif metni olarak da kullanılır."
+        help="Vitrinde büyük başlık olarak görünür; kısa tutun."
         error={errors.title}
       >
         <input

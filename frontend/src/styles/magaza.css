@@ -1,0 +1,1169 @@
+/*
+ * Mağaza düzeni (K-88): tek katlı başlık, numaralı vitrin, afişli raflar, kayan şerit, büyük alt bilgi.
+ * shop.css ve vitrin.css'ten sonra yüklenir. Renkler tokens.css'ten gelir.
+ */
+.ui-shop {
+  --ink: #1f1b17; /* koyu bloklar: iki temada da aynı */
+  --ink-text: #f7f3eb;
+  overflow-x: clip;
+}
+
+@media (min-width: 60rem) {
+  .ui-shop__container {
+    padding-inline: 3rem;
+  }
+
+  .ui-shop__content {
+    gap: 4.5rem;
+  }
+}
+
+/* ---------- Başlık ---------- */
+.ui-pillsearch {
+  padding-left: var(--space-1);
+  border-radius: var(--radius-md);
+}
+
+.ui-pillsearch__submit {
+  display: inline-grid;
+  place-items: center;
+  width: var(--control-height);
+  padding: 0;
+}
+
+.ui-pillsearch__submit .ui-icon {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+@media (min-width: 60rem) {
+  .ui-shophead__row {
+    min-height: 5.25rem;
+    gap: 3rem;
+  }
+
+  .ui-shophead__logo .ui-logo {
+    font-size: 1.375rem;
+  }
+
+  .ui-shophead__logo .ui-logo__mark {
+    width: 48px;
+    height: 48px;
+  }
+
+  .ui-shophead__search--wide {
+    max-width: 37.5rem;
+    margin-inline: 0 auto;
+  }
+}
+
+.ui-catnav {
+  border-bottom: 0;
+}
+
+.ui-catnav__inner {
+  justify-content: center;
+  gap: 2rem;
+  padding: 0 3rem var(--space-2);
+}
+
+.ui-catnav__lead {
+  display: contents;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ui-catnav__link,
+.ui-catnav__all {
+  min-height: var(--control-height);
+  font-size: 0.9375rem;
+}
+
+.ui-catnav__lead .ui-catnav__link {
+  font-weight: var(--font-weight-bold);
+}
+
+/* ---------- Çizimler ---------- */
+.ui-lineart {
+  width: 52%;
+  height: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ui-img--empty .ui-lineart {
+  width: 46%;
+  color: var(--color-bronze);
+  stroke-width: 0.8;
+}
+
+.ui-scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ui-groupthumb--art {
+  background: var(--ink, #1f1b17);
+  color: #f2c78a;
+}
+
+.ui-groupthumb--art .ui-lineart {
+  width: 58%;
+}
+
+/* ---------- Numaralı vitrin ---------- */
+.ui-hero {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  border-radius: 1.75rem;
+  background: var(--color-surface-sunken);
+}
+
+.ui-hero__media {
+  position: relative;
+  overflow: hidden;
+}
+
+.ui-hero__pic {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(1.05);
+  transition:
+    opacity 700ms ease,
+    transform 1400ms ease;
+}
+
+.ui-hero__pic[data-on='true'] {
+  opacity: 1;
+  transform: none;
+}
+
+.ui-hero__pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ui-hero__text {
+  animation: ui-hero-in 600ms ease both;
+}
+
+@keyframes ui-hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.ui-hero h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.ui-pillcta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-5);
+  min-height: 3.5rem;
+  padding: 0.5rem 0.5rem 0.5rem 1.75rem;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  color: var(--color-text-on-accent);
+  font-size: 0.9375rem;
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+}
+
+.ui-pillcta__dot {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--color-text-on-accent);
+  color: var(--color-accent);
+  transition: transform var(--transition-base);
+}
+
+.ui-pillcta__dot .ui-icon {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.ui-pillcta:hover .ui-pillcta__dot {
+  transform: translateX(3px);
+}
+
+.ui-hero__tab {
+  display: grid;
+  gap: var(--space-1);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.ui-hero__tab[aria-current='true'] {
+  color: var(--color-text);
+}
+
+.ui-hero__bar {
+  display: block;
+  height: 2px;
+  margin-bottom: var(--space-2);
+  overflow: hidden;
+  background: color-mix(in srgb, var(--color-text) 18%, transparent);
+}
+
+.ui-hero__bar > span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--color-text);
+}
+
+.ui-hero__tab[aria-current='true'] .ui-hero__bar > span {
+  width: 100%;
+}
+
+.ui-hero__bar > span[data-run='true'] {
+  animation: ui-hero-bar linear both;
+}
+
+@keyframes ui-hero-bar {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+.ui-hero__no {
+  font-size: 0.6875rem;
+  font-weight: var(--font-weight-semibold);
+}
+
+.ui-hero__tabname {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  font-weight: var(--font-weight-semibold);
+}
+
+.ui-pausebtn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--control-height);
+  height: var(--control-height);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.ui-pausebtn svg {
+  width: 1rem;
+  height: 1rem;
+  fill: currentColor;
+}
+
+/* Telefon: görsel tam kart, yazı altta üstünde */
+@media (max-width: 59.99rem) {
+  .ui-hero {
+    grid-template-rows: minmax(0, 1fr) auto;
+    min-height: min(34rem, 80svh);
+  }
+
+  .ui-hero__media {
+    position: absolute;
+    inset: 0;
+  }
+
+  .ui-hero__media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(31 27 23 / 96%) 24%, rgb(31 27 23 / 72%) 44%, transparent 62%);
+  }
+
+  .ui-hero__media .ui-scene {
+    height: 74%;
+  }
+
+  .ui-hero__text {
+    position: relative;
+    align-self: end;
+    display: grid;
+    justify-items: start;
+    gap: var(--space-3);
+    padding: var(--space-6) var(--space-5) var(--space-4);
+    color: #fff;
+  }
+
+  .ui-hero h2 {
+    font-size: clamp(2.25rem, 11vw, 3.25rem);
+  }
+
+  .ui-hero .ui-pillcta {
+    background: #fff;
+    color: var(--ink);
+  }
+
+  .ui-hero .ui-pillcta__dot {
+    background: var(--ink);
+    color: #fff;
+  }
+
+  .ui-hero__nav {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 0 var(--space-3) var(--space-3) var(--space-5);
+    color: #fff;
+  }
+
+  .ui-hero__tab {
+    flex: 1;
+    align-content: center;
+    min-height: var(--control-height);
+  }
+
+  .ui-hero__no,
+  .ui-hero__tabname {
+    display: none;
+  }
+
+  .ui-hero__bar {
+    margin: 0;
+    background: rgb(255 255 255 / 38%);
+  }
+
+  .ui-hero__bar > span {
+    background: #fff;
+  }
+}
+
+@media (min-width: 60rem) {
+  .ui-hero {
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 35%);
+    min-height: clamp(32rem, 46vw, 41rem);
+    padding: 1.375rem;
+  }
+
+  .ui-hero__media {
+    grid-area: 1 / 2 / 3 / 3;
+    border-radius: 1.375rem;
+  }
+
+  .ui-hero__text {
+    align-self: center;
+    display: grid;
+    justify-items: start;
+    gap: var(--space-6);
+    max-width: 42rem;
+    padding: var(--space-8) 3rem 0;
+  }
+
+  .ui-hero h2 {
+    font-size: clamp(3.25rem, 5.7vw, 5.25rem);
+  }
+
+  .ui-hero__text p {
+    max-width: 28rem;
+    color: var(--color-text-muted);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+
+  .ui-hero__nav {
+    display: flex;
+    align-items: end;
+    gap: 3rem;
+    padding: var(--space-6) 3rem var(--space-3);
+  }
+
+  .ui-hero__tab {
+    min-width: 7rem;
+    max-width: 11rem;
+    min-height: var(--control-height);
+  }
+}
+
+/* ---------- Kategori şeridi ---------- */
+.ui-catstrip__img--empty,
+.ui-catstrip__img--all {
+  background: var(--ink);
+  color: #f2c78a;
+}
+
+.ui-catstrip__img--all {
+  background:
+    radial-gradient(circle at 30% 20%, rgb(242 199 138 / 45%), transparent 60%),
+    var(--ink);
+  color: #fff;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.15;
+  box-shadow:
+    0 0 0 3px var(--color-bg),
+    0 0 0 5px var(--color-gold);
+}
+
+.ui-catstrip__name {
+  font-weight: var(--font-weight-semibold);
+}
+
+@media (min-width: 40rem) {
+  .ui-catstrip ul {
+    grid-auto-columns: 6.25rem;
+    justify-content: safe center;
+    gap: 1.375rem;
+  }
+}
+
+/* ---------- Nasıl çalışır: solda büyük rakam ---------- */
+.ui-howstrip {
+  gap: var(--space-6);
+  padding-block: var(--space-10);
+}
+
+.ui-howstrip h2 {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.12em;
+}
+
+.ui-howstrip__lead p {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: 14rem;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.ui-howstrip__big {
+  color: var(--color-text);
+  font-size: 5rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.06em;
+}
+
+.ui-howstrip li strong {
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+}
+
+.ui-howstrip__no {
+  color: var(--color-bronze);
+  font-size: var(--font-size-sm);
+  line-height: 1.9;
+}
+
+@media (min-width: 64rem) {
+  .ui-howstrip {
+    grid-template-columns: 14rem minmax(0, 1fr);
+    align-items: center;
+    gap: 3.5rem;
+  }
+}
+
+/* ---------- Raf: afiş + kartlar ---------- */
+.ui-bigtitle h2 {
+  font-size: clamp(1.625rem, 1.2rem + 1.2vw, 2.125rem);
+}
+
+@media (min-width: 64rem) {
+  .ui-pgrid--home {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1.625rem;
+  }
+}
+
+.ui-poster,
+.ui-featblock__panel {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  min-height: 20rem;
+  border-radius: var(--radius-lg);
+  background: var(--ink);
+  color: #fff;
+}
+
+.ui-poster .ui-scene,
+.ui-featblock__panel .ui-scene {
+  position: absolute;
+  inset: auto 0 0;
+  height: 62%;
+}
+
+.ui-poster::after,
+.ui-featblock__panel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, #1f1b17 38%, rgb(31 27 23 / 35%) 70%, rgb(31 27 23 / 10%));
+}
+
+.ui-poster__text {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: var(--space-4);
+  padding: var(--space-6) var(--space-3);
+  text-align: center;
+}
+
+.ui-poster__brand {
+  padding: 0.25rem 0.625rem;
+  border: 1px solid rgb(242 199 138 / 60%);
+  color: #f2c78a;
+  font-size: 0.625rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.16em;
+}
+
+.ui-poster strong {
+  font-size: clamp(1.375rem, 1rem + 1vw, 1.75rem);
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+}
+
+.ui-poster__btn,
+.ui-featblock__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-full);
+  background: #fff;
+  color: var(--ink);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ui-poster__btn .ui-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.ui-poster__btn:hover {
+  background: #f2c78a;
+}
+
+.ui-featblock__panel {
+  align-content: start;
+  justify-items: center;
+  padding: var(--space-8) var(--space-4);
+  text-align: center;
+}
+
+.ui-featblock__panel > :not(.ui-scene) {
+  position: relative;
+  z-index: 1;
+}
+
+.ui-featblock__panel h2 {
+  font-size: clamp(1.375rem, 1rem + 1vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+.ui-featblock__btn {
+  align-self: start;
+}
+
+@media (min-width: 60rem) {
+  .ui-featblock {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 5fr);
+    gap: 1.625rem;
+  }
+
+  .ui-featblock__list {
+    grid-auto-columns: calc((100% - 4 * 1.625rem) / 5);
+    gap: 1.625rem;
+  }
+}
+
+/* ---------- Ürün kartı ---------- */
+.ui-pcard {
+  padding: 0;
+  border-radius: 1.125rem;
+}
+
+.ui-pcard__media {
+  margin: 0.4375rem 0.4375rem 0;
+  border-radius: 0.875rem;
+}
+
+.ui-pcard__media .ui-img--empty {
+  background: radial-gradient(circle at 50% 40%, var(--color-surface) 0%, transparent 70%), var(--color-surface-sunken);
+}
+
+.ui-pcard__media .ui-pcard__badges {
+  top: var(--space-2);
+  left: var(--space-2);
+}
+
+.ui-pcard__body {
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-3) var(--space-4);
+}
+
+.ui-pcard__chip {
+  display: inline-flex;
+  align-items: center;
+  align-self: start;
+  gap: 0.375rem;
+  max-width: 100%;
+  padding: 0.1875rem 0.5rem;
+  border-radius: var(--radius-full);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+  font-size: 0.6875rem;
+  font-weight: var(--font-weight-semibold);
+}
+
+.ui-pcard__chip .ui-icon {
+  width: 0.8125rem;
+  height: 0.8125rem;
+}
+
+.ui-pcard__name,
+.ui-pcard__name .ui-pcard__link {
+  font-size: 0.875rem;
+  font-weight: var(--font-weight-medium);
+}
+
+.ui-pcard__barcode {
+  color: var(--color-text-muted);
+}
+
+.ui-pcard__foot {
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.ui-pcard__noprice {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.ui-pcard__foot .ui-price__value {
+  letter-spacing: -0.02em;
+}
+
+.ui-pcard__add,
+.ui-pcard__add.ui-button {
+  z-index: 2;
+  width: auto;
+  min-height: 2.875rem;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--color-accent);
+  color: var(--color-text-on-accent);
+  font-size: 0.6875rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.ui-pcard__add:hover,
+.ui-pcard__add.ui-button:hover {
+  background: var(--color-accent-hover);
+}
+
+@media (min-width: 40rem) {
+  .ui-pcard__add .ui-icon {
+    box-sizing: content-box;
+    padding-right: 0.625rem;
+    border-right: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  }
+}
+
+/* ---------- Tam genişlik krem şerit ---------- */
+.ui-wideband,
+.ui-marquee {
+  margin-inline: calc(50% - 50vw);
+}
+
+.ui-wideband {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-5);
+  overflow: hidden;
+  min-height: 42rem;
+  padding: 3.5rem max(1rem, calc(50vw - var(--shop-max) / 2 + 1rem));
+  border-radius: 0;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-gold) 26%, var(--color-surface-sunken)),
+    color-mix(in srgb, var(--color-gold) 14%, var(--color-surface-sunken))
+  );
+}
+
+.ui-wideband__text {
+  position: relative;
+  z-index: 1;
+  gap: var(--space-3);
+}
+
+.ui-wideband__actions {
+  z-index: 1;
+}
+
+.ui-wideband__actions .ui-button {
+  min-height: 3.25rem;
+  padding-inline: var(--space-6);
+  border-radius: var(--radius-full);
+}
+
+.ui-wideband h2 {
+  font-size: clamp(2.25rem, 1.4rem + 2.6vw, 3.5rem);
+  line-height: 1;
+}
+
+.ui-wideband__art {
+  position: absolute;
+  inset: auto 0 0;
+  height: 19rem;
+}
+
+.ui-wideband__art svg {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 82rem;
+  max-width: none;
+  height: auto;
+  transform: translateX(-50%);
+}
+
+.ui-wideband__art text {
+  fill: none;
+  stroke: var(--color-gold-line);
+  stroke-width: 1.5;
+  opacity: 0.75;
+  font-family: var(--font-display);
+  font-size: 330px;
+  font-weight: 800;
+}
+
+.ui-wideband__art .ui-shelfrow {
+  bottom: 1.5rem;
+  width: 56rem;
+}
+
+@media (min-width: 60rem) {
+  .ui-wideband {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    min-height: 46rem;
+    padding: 4.5rem max(3rem, calc(50vw - var(--shop-max) / 2 + 3rem));
+  }
+
+  .ui-wideband__art {
+    height: 30rem;
+  }
+
+  .ui-wideband__art svg {
+    bottom: 3.5rem;
+    width: min(94vw, 90rem);
+  }
+
+  .ui-wideband__art .ui-shelfrow {
+    bottom: 2.5rem;
+    width: min(74vw, 66rem);
+  }
+}
+
+/* ---------- Kayan şerit ---------- */
+.ui-marquee {
+  position: relative;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--ink-text);
+}
+
+.ui-wideband + .ui-marquee {
+  margin-top: -4.5rem;
+}
+
+@media (max-width: 59.99rem) {
+  .ui-wideband + .ui-marquee {
+    margin-top: calc(-1 * var(--space-8));
+  }
+}
+
+.ui-shop > .ui-marquee {
+  margin-inline: 0;
+}
+
+.ui-marquee__track {
+  display: flex;
+  width: max-content;
+  animation: ui-marquee 38s linear infinite;
+}
+
+.ui-marquee:hover .ui-marquee__track,
+.ui-marquee:focus-within .ui-marquee__track,
+.ui-marquee[data-paused='true'] .ui-marquee__track {
+  animation-play-state: paused;
+}
+
+@keyframes ui-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.ui-marquee__list {
+  display: flex;
+  flex: none;
+  justify-content: space-around;
+  min-width: 100vw;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ui-marquee__list li {
+  display: flex;
+  align-items: center;
+  min-height: 3.5rem;
+  padding-inline: 2.5rem;
+  font-size: 1.25rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.ui-marquee a {
+  color: inherit;
+}
+
+.ui-marquee .ui-pausebtn {
+  position: absolute;
+  top: calc(50% - var(--control-height) / 2);
+  right: var(--space-2);
+  background: var(--ink);
+}
+
+.ui-marquee :focus-visible {
+  outline-color: #f2c78a;
+}
+
+/* ---------- Katalog ---------- */
+.ui-subcat__img,
+.ui-subcat__img .ui-groupthumb,
+.ui-subcat__img img {
+  border-radius: 50%;
+}
+
+.ui-shop .ui-cathead h1 {
+  font-size: clamp(2rem, 1.4rem + 2vw, 3rem);
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+}
+
+/* ---------- Alt bilgi ---------- */
+.ui-footer__main {
+  --color-text: #f7f3eb;
+  --color-text-muted: #c9c0b1;
+  --color-border: #453d35;
+  --color-focus: #f2c78a;
+  margin-top: 4rem;
+  border-radius: 2.5rem 2.5rem 0 0;
+  background: var(--ink);
+  color: var(--color-text);
+}
+
+.ui-shop > .ui-marquee + .ui-footer {
+  padding-top: 0;
+}
+
+.ui-footer__top {
+  display: grid;
+  gap: var(--space-10);
+  padding-block: 3.5rem var(--space-8);
+}
+
+.ui-footer__lead {
+  display: grid;
+  align-content: start;
+  gap: var(--space-5);
+}
+
+.ui-footer .ui-footer__lead h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 1.8rem + 2.4vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.ui-footer__lead p {
+  color: var(--color-text-muted);
+}
+
+.ui-footer__cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  max-width: 30rem;
+  padding: 0.4375rem 0.4375rem 0.4375rem var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: rgb(255 255 255 / 6%);
+}
+
+.ui-footer__phone {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  color: var(--color-text);
+  font-size: var(--font-size-md);
+  text-decoration: none;
+}
+
+.ui-footer__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 3rem;
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-full);
+  background: #fff;
+  color: var(--ink);
+  font-weight: var(--font-weight-bold);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ui-footer__btn:hover {
+  background: #f2c78a;
+}
+
+.ui-footer__social .ui-footer__link {
+  gap: var(--space-2);
+}
+
+.ui-footer__cols {
+  display: grid;
+  align-content: start;
+}
+
+.ui-footer ul:not(.ui-trust) {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ui-footer h2 {
+  margin-bottom: var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.ui-footer .ui-footer__lead h2 {
+  color: var(--color-text);
+  text-transform: none;
+}
+
+.ui-footer__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  color: var(--color-text);
+  font-size: 0.9375rem;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.ui-footer__link:hover {
+  color: #f2c78a;
+}
+
+.ui-footer__address p {
+  padding-block: var(--space-1);
+  line-height: 1.6;
+}
+
+.ui-footer__acc {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ui-footer__acc > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.25rem;
+  list-style: none;
+  cursor: pointer;
+}
+
+.ui-footer__acc > summary::-webkit-details-marker {
+  display: none;
+}
+
+.ui-footer__acc > summary h2 {
+  margin: 0;
+}
+
+.ui-footer__acc .ui-footer__link {
+  min-height: var(--control-height);
+}
+
+.ui-footer__address {
+  padding-top: var(--space-5);
+}
+
+.ui-footer__word {
+  display: block;
+  width: min(100% - 2rem, var(--shop-max));
+  margin-inline: auto;
+}
+
+.ui-footer__word text {
+  fill: rgb(255 255 255 / 6%);
+  font-family: var(--font-display);
+  font-size: 180px;
+  font-weight: 800;
+}
+
+.ui-footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-6);
+  padding-block: var(--space-5) 5.5rem;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+@media (min-width: 40rem) {
+  .ui-footer__cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-8);
+  }
+
+  .ui-footer__address {
+    padding-top: 0;
+  }
+}
+
+@media (min-width: 64rem) {
+  .ui-footer__top {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    padding-block: 5rem 3.5rem;
+  }
+
+  .ui-footer__cols {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+
+  /* Sol alttaki destek düğmesine yer bırakır */
+  .ui-footer__bottom {
+    padding-block: var(--space-6);
+    padding-left: 13rem;
+  }
+}
+
+/* ---------- Canlı destek (WhatsApp) ---------- */
+.ui-wafab {
+  position: fixed;
+  bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+  left: max(var(--space-4), env(safe-area-inset-left));
+  z-index: 80;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  padding: 0 var(--space-4) 0 var(--space-3);
+  border-radius: var(--radius-full);
+  background: #fff;
+  color: #1c1a17;
+  box-shadow: var(--shadow-lg);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+}
+
+.ui-wafab .ui-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--color-whatsapp);
+}
+
+.ui-wafab:hover {
+  background: #f7f3eb;
+}
+
+/* Telefonda yalnızca simge: içeriği örtmesin */
+@media (max-width: 39.99rem) {
+  .ui-wafab {
+    min-height: 3.25rem;
+    padding: 0 0.875rem;
+  }
+
+  .ui-wafab > span {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-hero__pic,
+  .ui-hero__text,
+  .ui-marquee__track {
+    animation: none;
+    transition: none;
+  }
+
+  .ui-marquee {
+    overflow-x: auto;
+  }
+
+  .ui-marquee__list[aria-hidden],
+  .ui-marquee .ui-pausebtn {
+    display: none;
+  }
+}

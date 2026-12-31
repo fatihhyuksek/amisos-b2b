@@ -76,8 +76,8 @@ Köşe: 8 / 12 / 16 / 24 / hap. Gölge: sm / md / lg (sıcak, düşük yoğunluk
 
 | Sayfa | Yapı |
 |---|---|
-| **Kabuk** | Siyah üst şerit (altın ayırıcılar, telefon). Başlık: logo, hap arama + siyah ARA, Siparişlerim, Hesabım (menü), Sepetim (sayaç). Altın ince çizgi. Kategori menüsü + **mega menü** ("Tüm kategoriler": görselli, çok sütunlu, sayılı). Telefonda hamburger çekmece, arama ayrı satırda. Alt bilgi: güven şeridi (telefonda 2 sütun), krem sütunlar (telefonda **akordeon**), siyah alt bant. **Sabit WhatsApp butonu** sağ altta (wa.me, "WhatsApp ile yazın (yeni sekmede açılır)" etiketi); sepet bildirimi onun üstünde açılır; telefonda alt bant WhatsApp butonu kadar boşluk bırakır. |
-| **Ana sayfa** `/` | Büyük, yuvarlak köşeli banner carousel (K-65; banner yoksa krem duyuru kartı), görselli kategori kutucukları, krem "Bayilere özel hızlı sipariş" bilgi şeridi, "Yeni ürünler" (sort=newest). |
+| **Kabuk** (K-88) | Tek katlı başlık: logo, köşeli arama (soldaki büyüteç gönderir), giriş/hesap, sepet simgesi. Altında ortalı menü: Ana sayfa, Tüm ürünler, Kategoriler (**mega menü**), sığan gruplar. Telefonda hamburger çekmece, arama ayrı satırda. Alt bilginin üstünde koyu **kayan duyuru şeridi** (durdurma düğmeli). Alt bilgi: solda büyük başlık + telefon/Bayi ol, sağda sütunlar (telefonda **akordeon**), dev marka yazısı. **Canlı destek** (WhatsApp) sol altta; telefonda yalnızca simge. |
+| **Ana sayfa** `/` (K-88) | Numaralı büyük vitrin (solda başlık, sağda dikey görsel; kampanya görseli yoksa üç hazır tanıtım ve çizim), yuvarlak kategoriler, "4 adımda ön sipariş", solda koyu dikey afişli raflar, tam genişlik krem şerit (dev marka yazısı + raf çizimi), kayan şerit. Kaynağı boş raf en kalabalık gruba düşer. |
 | **Kategori** `/katalog?grup=&q=&sirala=yeni` | Ev ikonlu breadcrumb, büyük başlık + sonuç sayısı, görselli **alt kategori kutucukları** ("Tümü" ilk, logo), solda **daraltılabilir filtre paneli** (Kategoriler: arama kutulu, sayılı), **Sıralama** (Ada göre / En yeni) ve **Görünüm** (3/4 sütun, tercih saklanır), büyük kartlar. Telefonda "Filtrele" ve "Sırala" alttan açılan panelde (`<dialog>`). |
 | **Ürün detayı** `/urun/:id` | Breadcrumb; solda **dikey küçük resim şeridi** + büyük görsel (oklar, klavye); telefonda tam genişlik görsel + noktalar + kaydırma. Sağda barkod/kod üst satırı, büyük başlık, "Ürün özellikleri" (aşağı kaydırıp açar) ve "Kategorideki diğer ürünler", altın ayırıcı, büyük fiyat + stok, miktar + **geniş siyah Sepete ekle** (sepet işlevi korunur), krem bilgi kutusu (koli içi + iskonto), Ayrıcalıklar (Net fiyat / Koli bazlı / Hızlı destek). Altta akordeonlar (Ürün özellikleri tablosu: Barkod, Ürün kodu, Koli içi adet, KDV oranı, Grup; Teslimat şekilleri) ve "Benzer ürünler" kaydırmalı şerit. |
 | **Sepet / Onay / Siparişlerim / Sipariş detayı / Hesabım** | Solda satırlar, sağda **yapışkan krem özet kartı** (üstte altın çizgi), geniş siyah birincil buton. |
@@ -87,14 +87,14 @@ Köşe: 8 / 12 / 16 / 24 / hap. Gölge: sm / md / lg (sıcak, düşük yoğunluk
 ## Referanstan alınan / alınmayan
 
 Alınan genel kalıplar `referans-analizi.md`'de. Alınmayanlar: referansın adı, logosu, görselleri, metinleri, ayırt
-edici renkleri, özel yazı tipi, favori/yorum/taksit/kargo kampanyası gibi tüketici öğeleri, dönen şerit metni.
+edici renkleri, özel yazı tipi, favori/yorum/taksit/kargo kampanyası gibi tüketici öğeleri ve müşteri yorumları (gerçek yorum olmadan eklenmez).
 
 ## Erişilebilirlik ve davranış
 
 360 px'de yatay kaydırma yok (ölçüldü: 360/390/1440, açık ve koyu). Tüm dokunma hedefleri ≥ 44 px (satır içi metin
 bağlantıları hariç). Odak halkası her yerde görünür; mega menü ve Hesabım Esc ile kapanır ve odağı geri verir;
 alttan panel ve çekmece yerel modal `<dialog>`. `prefers-reduced-motion`'da geçiş ve kayma animasyonları kapanır.
-Görseller sabit oranlı (1:1 kart ve galeri, 3:1 banner); yerleşim kayması yok.
+Görseller sabit oranlı (3:4 kart ve kampanya görseli, 1:1 galeri); yerleşim kayması yok.
 
 ## Açık sorular
 
