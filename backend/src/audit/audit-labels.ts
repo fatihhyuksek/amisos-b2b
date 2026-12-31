@@ -44,6 +44,8 @@ export const ACTION_LABELS: Record<string, string> = {
   'product.duplicated': 'Ürün kopyalandı',
   'product.updated': 'Ürün güncellendi',
   'product.imported': 'Ürünler Excel\'den içe aktarıldı',
+  'product.stock_synced': 'Stoklar BizimHesap\'tan güncellendi',
+  'bizimhesap.settings_changed': 'BizimHesap ayarları değiştirildi',
   'product.bulk': 'Ürünlerde toplu işlem yapıldı',
   'product_group.created': 'Ürün grubu eklendi',
   'product_group.updated': 'Ürün grubu güncellendi',

@@ -1949,3 +1949,43 @@ export function fetchAdminAnnouncements(signal?: AbortSignal): Promise<Announcem
 export async function saveAdminAnnouncements(input: AnnouncementSettings): Promise<AnnouncementSettings> {
   return (await (await put('/admin/site/announcements', input)).json()) as AnnouncementSettings
 }
+
+// ---------- K-89: BizimHesap stok okuma ----------
+export interface BizimhesapStatus {
+  configured: boolean
+  settings: { warehouseIds: string[]; autoSync: boolean }
+  lastRun: { at: string; ok: boolean; auto: boolean; message: string; verified: boolean } | null
+}
+export interface BizimhesapCheck {
+  warehouses: { id: string; name: string }[]
+  productFields: string[]
+  inventoryFields: string[]
+  remoteCount: number
+  localCount: number
+  matched: number
+  unmatched: number
+  ambiguous: number
+  withQuantity: number
+  toInStock: number
+  toOutOfStock: number
+  unmatchedSample: { name: string; barcode: string }[]
+  sample: {
+    name: string
+    barcode: string
+    remoteName: string | null
+    quantity: number | null
+    prices: Record<string, string>
+  }[]
+}
+export function fetchBizimhesap(signal?: AbortSignal): Promise<BizimhesapStatus> {
+  return getJson('/admin/bizimhesap', signal)
+}
+export async function saveBizimhesap(input: BizimhesapStatus['settings']): Promise<BizimhesapStatus> {
+  return (await (await put('/admin/bizimhesap/settings', input)).json()) as BizimhesapStatus
+}
+export async function checkBizimhesap(): Promise<BizimhesapCheck> {
+  return (await (await post('/admin/bizimhesap/check')).json()) as BizimhesapCheck
+}
+export async function syncBizimhesap(confirm: boolean): Promise<void> {
+  await post('/admin/bizimhesap/sync', { confirm })
+}

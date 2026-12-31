@@ -72,6 +72,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { to: '/yonetim/urunler', label: 'Ürünler', icon: 'boxes', keywords: 'stok barkod' },
       { to: '/yonetim/urun-gruplari', label: 'Ürün grupları', icon: 'grid', keywords: 'kategori iskonto' },
+      { to: '/yonetim/bizimhesap', label: 'BizimHesap', icon: 'box', keywords: 'stok muhasebe eşitleme entegrasyon' },
       { to: '/yonetim/gorseller', label: 'Görseller', icon: 'image', keywords: 'medya fotoğraf' },
       { to: '/yonetim/bannerlar', label: 'Kampanya görselleri', icon: 'megaphone', keywords: 'banner' },
     ],
